@@ -1,11 +1,11 @@
 {
-  "version": "0.4.13",
-  "notes": "شاشات HDR (لو الـ HDR شغّال في الويندوز) تطلع فيها الأفلام HDR حقيقي بكامل سطوعها.",
-  "pub_date": "2026-11-29T04:24:54Z",
+  "version": "0.4.14",
+  "notes": "لو إضافة انتهى مفتاحها (مثل ArabMedia)، شاشة يجيب المفتاح الجديد من حسابك في Stremio لحاله.",
+  "pub_date": "2026-11-29T21:37:37Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVg0L3l6cCtORzhxK2U5UjZ0OTMvMWF2NWJhVlV2eC83ckZ2dVhkTkNZSU5RRFlSNk9qU1ZtcmFJUWJVUVowUEFncWk1OVFoeE1wNGYzY1JqeURrVUFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI2MjgzCWZpbGU6U2hhc2hhXzAuNC4xM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEzCklWM3B2UFlnQ09uVmJ5dXZjUFo0alhLajVUNnNWY2tqKzh4QkhuOTVBTzRZT2xQOTR5dWxqek1zWDFzb0hDaWVJVUt3THRtNm52dDZqVGl2QXFtUkR3PT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.13_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVExUTA3UU1pa3RWZTlYUEcrYWNPMzhsWTBjbTBxTERick53NzJuREdGdlJzekExckZPT3ZJT2Q0M0kvMEorQkUvMTV4aVVYdTJkZkdWcDJVdjE4b3dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTg4MjQzCWZpbGU6U2hhc2hhXzAuNC4xNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE0CkNucXU1WmFDcEIyZWdvdVIybGNmb2F1TzYvVjk2YW84UVNqbzlCNlltbXp5RzcrYXZkZVVsUVprNitaSW03bHBYMjhHSDkrWnQrcDYveVY1dzR0cEJnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.14_x64-setup.exe"
     }
   }
 }
