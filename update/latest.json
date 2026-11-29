@@ -1,11 +1,11 @@
 {
-  "version": "0.4.10",
-  "notes": "محرك تشغيل جديد داخل البرنامج: كل الصيغ (4K وHDR وكل أنواع الصوت) تشتغل مباشرة بكرت الشاشة بجودتها وألوانها الأصلية، بدون تحويل.",
-  "pub_date": "2026-11-29T03:50:53Z",
+  "version": "0.4.11",
+  "notes": "إصلاح زر التشغيل والإيقاف مع المحرك الجديد.",
+  "pub_date": "2026-11-29T04:03:49Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVVuREVNNnhvQWZmOENEdWhyS1BPRW8vbXlRKzlXaVpsTzdSSlQ5NlNVWUhzenZvOHZEMnlFaFRGU0VUWnhTWDlWcnFrVWRPODRjRTFhRk0xbG5lWXc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI0MjAwCWZpbGU6U2hhc2hhXzAuNC4xMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEwCjdsdkRRL1orNENOVmxQZUpoQ0tocXY5WTNIQXg5MFJwY0ZCckRMRVR0bGRyby9yand4a3NUdXgxNGlTeEhOVWZYYVBoQ0xoSDVBdStwcGJINnYrZkFBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.10_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWVRSlVFQkNBNTBWbTZkbG9NSFRLM093WUhmSnJvaG55S3Jya1pXZ0Nmc2cxYS9Jc3FaSGZiUVZiMGRWenprU2dwVUk4VytxamM5UWt3VFZUZ2tZSkE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI1MDE5CWZpbGU6U2hhc2hhXzAuNC4xMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjExCjhZVDhmc0ZnMHpCTFFFOHR1SGRKSVFLaUpod0RXOW1jdkdXcGsrR25vaHR1QS9MK21xVFpYMUFqVnpPaXVNWlN4NTJ3RlNJc1FLRGdMOHF5YnBvSkFRPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.11_x64-setup.exe"
     }
   }
 }
