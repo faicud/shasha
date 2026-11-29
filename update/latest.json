@@ -1,0 +1,11 @@
+{
+  "version": "0.4.8",
+  "notes": "جودة أعلى في الكمبيوتر (لين 4K وألوان HDR صحيحة)، والحذف من السجل يشيله من كمّل المشاهدة، وإشعار التحديثات.",
+  "pub_date": "2026-11-29T02:33:47Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVMxWUppemFEMnlCcWNGT1dsdW52SUdzMXJKYzViSTFhU1lYWFBWV1g0MjhoampLUGN2Qy9sdFdVYzFGbzEvZEErV3ZlOGNrZ0tRSUtsaW84VW1VWEEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTE5NTA4CWZpbGU6U2hhc2hhXzAuNC44X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuOApvczg5RTAwOU04YVJtTjY4a09zWXoyWGZORzNEZzREVmFmci9TM0wwZTFQQnVjMlBpNnp6N3hqV3daMW5vL0hmaUdRMmw1cE9hSUZtSWZ2MVhiMmNDdz09Cg==",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.8_x64-setup.exe"
+    }
+  }
+}
