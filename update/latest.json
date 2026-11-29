@@ -1,11 +1,11 @@
 {
-  "version": "0.4.17",
-  "notes": "المزامنة التلقائية للترجمة صارت تبدأ أول ما يشتغل الفيلم وتضبط خلال ثواني.",
-  "pub_date": "2026-11-29T22:57:26Z",
+  "version": "0.4.18",
+  "notes": "المزامنة التلقائية للترجمة تبدأ على طول، وتكمل حتى لو الفيلم موقف.",
+  "pub_date": "2026-11-29T23:22:52Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVJvZ0dkd3hQM2pnZWZJREhEZ3ZUcnA5eUxxbS90TjFORzFIOVVEQnU2anBoc3FKWlNVQmFxZlg5anR4c0FNT2hwanZ0S0EwTDcwT3VyaTljSWJlQ3dRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTkzMDM2CWZpbGU6U2hhc2hhXzAuNC4xN194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE3CkFkT0x1SEl6cXlLUU9xZnpocGQxNGZhbXJmbjQ5NVRUOTRobDNWcEFyK2xPTVJNQXZzSDVGY0U5TEROK2JrTmxhT3hxeFk4RjNOM3lPM050cGNZV0N3PT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.17_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVVIeGRNMDJmM1Z6WXp6Vjh6S0lJcXhrdk5IeWJxUEZSazcwdzZjdThGQVhxck4velNKUUlZbml1ZU90bUlOK2Q4azhwM283cE9FQjF2S1h5MGxKZUFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTk0NTYyCWZpbGU6U2hhc2hhXzAuNC4xOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE4CnFKb2pNaVRtcUhMUE1hc0hNS1RMaXhaNmhtaFZTcEdEK0gyeE9PMjR1eDc2UGZ2VTMxRkxqdGp6WHR2Y3FpSmR3Rnk2S25lQzEwOGQzQksyZ1l5cERBPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.18_x64-setup.exe"
     }
   }
 }
