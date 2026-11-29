@@ -1,11 +1,11 @@
 {
-  "version": "0.4.16",
-  "notes": "تبديل مسار الصوت صار يشتغل، والمزامنة التلقائية للترجمة تضبط أسرع بكثير (تسمع الصوت اللي قدّام)، والمصادر المزيّفة توقف وتقول السبب.",
-  "pub_date": "2026-11-29T22:37:38Z",
+  "version": "0.4.17",
+  "notes": "المزامنة التلقائية للترجمة صارت تبدأ أول ما يشتغل الفيلم وتضبط خلال ثواني.",
+  "pub_date": "2026-11-29T22:57:26Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVJMZEZFRklVODEveVZsZ3RSTXdkQTdaYWM3SXdaRDRXYjVzLzNIbWVxQ3NYRDg2YXF3N0hlWDhMNlJXNHBHTW1UdHVqODBOOWVpNjB4SHhZcEJGRUEwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTkxODUwCWZpbGU6U2hhc2hhXzAuNC4xNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE2CjN3ZDAvOTNJV1hGaG9nenVBOU9aTUJBWTQzMHViR08xYUpRbGlKVkwxTi9HUlFYTjl2VUFxUGdEWjNUVkVGMlo0bGV6R3QzcStheGs2RWdtaXBPcERRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.16_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVJvZ0dkd3hQM2pnZWZJREhEZ3ZUcnA5eUxxbS90TjFORzFIOVVEQnU2anBoc3FKWlNVQmFxZlg5anR4c0FNT2hwanZ0S0EwTDcwT3VyaTljSWJlQ3dRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTkzMDM2CWZpbGU6U2hhc2hhXzAuNC4xN194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE3CkFkT0x1SEl6cXlLUU9xZnpocGQxNGZhbXJmbjQ5NVRUOTRobDNWcEFyK2xPTVJNQXZzSDVGY0U5TEROK2JrTmxhT3hxeFk4RjNOM3lPM050cGNZV0N3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.17_x64-setup.exe"
     }
   }
 }
