@@ -1,11 +1,11 @@
 {
-  "version": "0.4.12",
-  "notes": "ألوان أفلام HDR أعمق على الشاشات العادية (تقدر تغيّرها من الإعدادات)، وأعلى جودة للصورة.",
-  "pub_date": "2026-11-29T04:15:15Z",
+  "version": "0.4.13",
+  "notes": "شاشات HDR (لو الـ HDR شغّال في الويندوز) تطلع فيها الأفلام HDR حقيقي بكامل سطوعها.",
+  "pub_date": "2026-11-29T04:24:54Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWVNZWtHUUtkRUJIc0JWeUUyc1JuOVJHMXQ5dkl4VW11OHdxQllGcFJ4T3I5c2hmSk9HN2lwQ2lJNGU0N1FTWURmL0cyWFhDTFFWcG96Q3MyS3NUWWdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI1NzA2CWZpbGU6U2hhc2hhXzAuNC4xMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEyCjJuRHgwUWxua3BEMlAzZWgraXlReUhLcnN1SEVldUhFZ0JyMWFaTHNEOEdOTS9PV1pyeTArV1JTZzV1MThlUmJhM2tjK2hFMFVrT0FBRkpsbmMwV0NBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.12_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVg0L3l6cCtORzhxK2U5UjZ0OTMvMWF2NWJhVlV2eC83ckZ2dVhkTkNZSU5RRFlSNk9qU1ZtcmFJUWJVUVowUEFncWk1OVFoeE1wNGYzY1JqeURrVUFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI2MjgzCWZpbGU6U2hhc2hhXzAuNC4xM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEzCklWM3B2UFlnQ09uVmJ5dXZjUFo0alhLajVUNnNWY2tqKzh4QkhuOTVBTzRZT2xQOTR5dWxqek1zWDFzb0hDaWVJVUt3THRtNm52dDZqVGl2QXFtUkR3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.13_x64-setup.exe"
     }
   }
 }
