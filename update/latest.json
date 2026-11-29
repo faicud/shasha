@@ -1,11 +1,11 @@
 {
-  "version": "0.4.9",
-  "notes": "لو إضافة ما جابت مصادر صار يكتب السبب (مفتاح مرفوض، طلبات كثيرة، تأخرت)، وفيه زر \"جرّب مرة ثانية\".",
-  "pub_date": "2026-11-29T02:56:01Z",
+  "version": "0.4.10",
+  "notes": "محرك تشغيل جديد داخل البرنامج: كل الصيغ (4K وHDR وكل أنواع الصوت) تشتغل مباشرة بكرت الشاشة بجودتها وألوانها الأصلية، بدون تحويل.",
+  "pub_date": "2026-11-29T03:50:53Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWFCV1E2bitGakFBMU5rWVFUalBBL2d6bmVvUEpBamc3STZnT2V1b0NKVGZ0cVhJeFpGVTUvM3lDSlpVOWZlTmJIdkpGdXJpQXVwRGxWYlBGWXhtcHdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTIwODk5CWZpbGU6U2hhc2hhXzAuNC45X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuOQptdHZSMDIzSUNxcjUxVEpWTkNnbmtDSGFNaTRRbFM2MmpRaWsrWXd6OGsrbk1yaGtwTDBHeU5RU1hXQ2dOVDV2Z0wrWU5CajBOQ3JVZjZZUzZVTHJDQT09Cg==",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.9_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVVuREVNNnhvQWZmOENEdWhyS1BPRW8vbXlRKzlXaVpsTzdSSlQ5NlNVWUhzenZvOHZEMnlFaFRGU0VUWnhTWDlWcnFrVWRPODRjRTFhRk0xbG5lWXc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1OTI0MjAwCWZpbGU6U2hhc2hhXzAuNC4xMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjEwCjdsdkRRL1orNENOVmxQZUpoQ0tocXY5WTNIQXg5MFJwY0ZCckRMRVR0bGRyby9yand4a3NUdXgxNGlTeEhOVWZYYVBoQ0xoSDVBdStwcGJINnYrZkFBPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.10_x64-setup.exe"
     }
   }
 }
