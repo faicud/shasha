@@ -66,6 +66,8 @@ function Source(url, size, headers) {
   this.cache = []; // [{pos, data}]
   this.seq = 0; // كم قراءة متتالية (عشان نكبّر الدفعات)
   this.closed = false;
+  this.timeout = 20000; // لو السيرفر علّق
+  this.retries = 4;
 }
 
 Source.prototype.close = function () {
@@ -105,6 +107,7 @@ Source.prototype.open = function (pos) {
 
 /** يقرأ قطعة من الاتصال (مع مهلة لو السيرفر علّق) */
 Source.prototype.chunk = function (conn) {
+  var wait = this.timeout;
   if (conn.left) {
     var l = conn.left;
     conn.left = null;
@@ -114,7 +117,7 @@ Source.prototype.chunk = function (conn) {
     var timer;
     return Promise.race([
       conn.reader.read().then(function (r) { clearTimeout(timer); return r.done ? null : r.value; }),
-      new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, 20000); }),
+      new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, wait); }),
     ]);
   });
 };
@@ -156,7 +159,7 @@ Source.prototype.read = async function (pos, want) {
       return got;
     } catch (e) {
       this.drop();
-      if (this.closed || ++attempt > 4) throw e;
+      if (this.closed || ++attempt > this.retries) throw e;
       log("retry", pos, String(e));
       await sleep(400 * attempt);
     }
@@ -329,8 +332,9 @@ async function loadLib(base) {
   lib = await self.LibAV.LibAV({ noworker: true, base: base });
   lib.av_log_set_level_sync(16); // أخطاء بس
   lib.onblockread = function (name, pos, len) {
-    if (!src) return;
-    return src.read(pos, len).then(
+    var from = name === "scan" ? scanSrc : src;
+    if (!from) return;
+    return from.read(pos, len).then(
       function (data) { return lib.ff_block_reader_dev_send(name, pos, data); },
       function (err) { return lib.ff_block_reader_dev_send(name, pos, null, { error: err }); }
     );
@@ -603,6 +607,98 @@ Speech.prototype.send = function () {
   this.out = [];
   this.first = -1;
 };
+
+/* ───── نسمع الصوت قدّام (للمزامنة التلقائية) ─────
+ * التشغيل يحلل الكلام بس للجزء اللي يجهّزه (٤٥ ثانية قدّام في الجوال)، فالمزامنة تحتاج دقايق.
+ * هنا نفتح الملف مرة ثانية باتصال ثاني ونقرا الصوت بس من أبعد مكان سمعناه، ونحلل كلامه.
+ * المكتبة ما تتحمل أمرين بنفس الوقت، فالسماع يمشي خطوات صغيرة من داخل حلقة التشغيل نفسها،
+ * بس لما التشغيل جاهز قدّام ٢٥ ثانية على الأقل، وكل خطوة قراءتها قليلة ومهلتها قصيرة.
+ * ولو صار أي خطأ نوقفه بهدوء: التشغيل أهم. */
+var scan = null; // {at, until, fmt, pkt, chain, speech, ss, reached, done, stop}
+var scanSrc = null;
+var scanTrash = [];
+
+function scanRequest(on, at, span) {
+  if (scan) scanTrash.push(scan);
+  scan = null;
+  if (on && media && at >= 0) scan = { at: at, until: at + (span > 0 ? Math.min(span, 600) : 240), reached: at };
+}
+
+function scanFree(sc) {
+  sc.done = true;
+  try {
+    if (sc.speech) { sc.speech.flush(); sc.speech.send(); }
+    freeAudioChain(sc.chain);
+    if (sc.pkt) lib.av_packet_free_js_sync(sc.pkt);
+    if (sc.fmt) lib.avformat_close_input_js_sync(sc.fmt);
+  } catch (e) { /* ignore */ }
+  sc.chain = null;
+  sc.pkt = 0;
+  sc.fmt = 0;
+  if (sc.src) {
+    sc.src.close();
+    if (scanSrc === sc.src) scanSrc = null;
+  }
+}
+
+/** خطوة وحدة. يرجّع true لو سوّى شي (عشان الحلقة تكمل بدون انتظار) */
+async function scanStep(ss) {
+  while (scanTrash.length) scanFree(scanTrash.shift());
+  var sc = scan;
+  var a = ss.audio;
+  if (!sc || sc.done || !a || !src) return false;
+  try {
+    if (!sc.fmt) {
+      sc.src = new Source(src.url, src.size, src.headers);
+      sc.src.timeout = 8000;
+      sc.src.retries = 1;
+      scanSrc = sc.src;
+      try { lib.unlink_sync("scan"); } catch (e) { /* ignore */ }
+      await lib.mkblockreaderdev("scan", src.size);
+      sc.fmt = await lib.avformat_open_input_js("scan", 0, 0);
+      if (!sc.fmt) throw new Error("scan open");
+      var n = lib.AVFormatContext_nb_streams_sync(sc.fmt);
+      for (var i = 0; i < n; i++) lib.AVStream_discard_s_sync(lib.AVFormatContext_streams_a_sync(sc.fmt, i), i === a.index ? 0 : AVDISCARD_ALL);
+      var t = split64(Math.floor((sc.at + media.startTime) * 1e6));
+      await lib.avformat_seek_file_max(sc.fmt, -1, t[0], t[1], 0);
+      sc.pkt = lib.av_packet_alloc_sync();
+      sc.chain = await makeAudioChain(a, { channels: 2, encode: null });
+      sc.speech = new Speech(48000);
+      sc.ss = { chain: sc.chain, audio: a, speech: sc.speech };
+      sc.lastPost = Date.now();
+      return true;
+    }
+    // ٦٤KB صوت بالكثير في الخطوة (ثانية أو ثانيتين)
+    var res = await lib.ff_read_frame_multi(sc.fmt, sc.pkt, { limit: 64 * 1024, unify: true });
+    if (sc !== scan) return true;
+    var code = res[0];
+    var pkts = res[1][0] || [];
+    var q = [];
+    for (var k = 0; k < pkts.length; k++) {
+      var p = pkts[k];
+      if (p.stream_index !== a.index) continue;
+      q.push(p);
+      var pts = i64(p.pts, p.ptshi);
+      if (pts !== null) sc.reached = tsSec(pts, a) - media.startTime;
+    }
+    var eof = code === lib.AVERROR_EOF;
+    if (q.length || eof) await audioFrames(sc.ss, q, eof);
+    if (Date.now() - sc.lastPost > 1000) {
+      sc.speech.send();
+      sc.lastPost = Date.now();
+    }
+    if (eof || sc.reached >= sc.until) {
+      scanFree(sc);
+      return true;
+    }
+    if (code < 0 && code !== -lib.EAGAIN && code !== -6) throw new Error("scan read " + code);
+    return true;
+  } catch (e) {
+    log("scan stopped", String(e));
+    scanFree(sc);
+    return false;
+  }
+}
 
 /* ───── التشغيل ───── */
 
@@ -891,8 +987,14 @@ async function runSession(ss) {
     // نفسح المجال للرسائل (تقديم/تأخير ومكان التشغيل): بدون هذا الحلقة ممكن تحجزها لين تخلص
     await sleep(0);
     if (ss.cancel) break;
-    // ما نسبق التشغيل بأكثر من AHEAD ثانية
-    while (!ss.cancel && ss.lastOut - playhead > ss.ahead) await sleep(300);
+    // ما نسبق التشغيل بأكثر من AHEAD ثانية (ووقت الانتظار نسمع الصوت اللي قدّام للمزامنة)
+    while (!ss.cancel && ss.lastOut - playhead > ss.ahead) {
+      if ((scan || scanTrash.length) && ss.lastOut - playhead > Math.min(25, ss.ahead - 5) && (await scanStep(ss))) {
+        await sleep(0);
+        continue;
+      }
+      await sleep(300);
+    }
     if (ss.cancel) break;
     // الجوال: لو جاهز قدّام ١٢ ثانية، نجهّز الباقي بهدوء (٦ أضعاف سرعة التشغيل بالكثير) بدل دفعة وحدة،
     // عشان الذاكرة المؤقتة ما تتكدّس مرة وحدة (Safari يقفل الصفحة لو كبرت فجأة)
@@ -1027,6 +1129,10 @@ self.onmessage = function (ev) {
   }
   if (m.t === "speech") {
     wantSpeech = !!m.on;
+    return;
+  }
+  if (m.t === "scan") {
+    scanRequest(!!m.on, m.at, m.span);
     return;
   }
   queue = queue.then(async function () {
