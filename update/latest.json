@@ -1,11 +1,11 @@
 {
-  "version": "0.4.19",
-  "notes": "لو الترجمة ما تطابق نسخة الفيلم، شاشة تجرب الترجمات الثانية بنفس اللغة وتحط اللي تطابق لحالها.",
-  "pub_date": "2026-11-30T13:03:39Z",
+  "version": "0.4.20",
+  "notes": "الترجمة الصح تنحط وتتزامن لحالها خلال ثواني من بداية الفيلم.",
+  "pub_date": "2026-11-30T13:14:28Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVVsYmVWSUZ4L0JlRUVJN05kYXpiQi9DNG1STmpsOUJYZVFWcERwbXQzbDZ5bzlteksvS1poQ1pLUTF0akk4RHlzOXR0MW0ydzVzVzdCOHRSNCsxYXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDQzODA4CWZpbGU6U2hhc2hhXzAuNC4xOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjE5CmhWeXVjaW9yb0RkUzdmYTZMZ1h0VDB5YUloeW1LRS8zTVFvOUlnUTREVUx0Umt6b2FRakZYcHNrRHJnZ3FJTllkVTBlWk5PSGVnVFlDaFBMaWZLMkNBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.19_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVFXSllkcU1NVU1qbEs1bnRxUmlzb05pWTIvdll1R2FiL1RNNVZDaUl2TDlDOFNYRE1xQWdCUWQxRzFKYlJid0IrZk1od1ZxNjN4ZUFLTHB6a2tFekFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDQ0NDY3CWZpbGU6U2hhc2hhXzAuNC4yMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjIwCituR0pvSHdmNk01UmwyM0Exa3p0OG9DWW9rYnhQYThtcjdnVWhXZllsQTdZWDhxdVdCSHRyUGdkTms5VTM4K2QwUityK0pISXFaU3RwbkNCZnVKckRnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.20_x64-setup.exe"
     }
   }
 }
