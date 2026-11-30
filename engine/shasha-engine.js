@@ -93,6 +93,7 @@ Source.prototype.open = function (pos) {
   var range = "bytes=" + pos + "-" + (end >= 0 ? end : "");
   var headers = { Range: range };
   if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
+  netReqs++;
   conn.ready = fetch(this.url, { headers: headers, signal: ctrl.signal, cache: "no-store" }).then(function (res) {
     if (res.status !== 206 && !(res.status === 200 && pos === 0)) throw new Error("HTTP " + res.status);
     // السيرفر تجاهل الحد وأرسل الملف كامل: نعتبر الاتصال مفتوح لآخر الملف
@@ -143,6 +144,10 @@ Source.prototype.remember = function (pos, data) {
 };
 
 /** يرجّع بيانات تبدأ من pos (طولها على الأقل want لو الملف ما خلص) */
+/** كم وصلنا من النت (يطلع للمستخدم وقت التحميل عشان نعرف وين التأخير) */
+var netBytes = 0;
+var netReqs = 0;
+
 Source.prototype.read = async function (pos, want) {
   var cached = this.fromCache(pos);
   // بدون نسخ: libav ينسخ البيانات لذاكرته بنفسه، والنسخ الزايدة كانت تعبّي ذاكرة الجوال
@@ -155,6 +160,7 @@ Source.prototype.read = async function (pos, want) {
     if (this.closed) throw new Error("closed");
     try {
       var got = await this.readNet(pos, want);
+      netBytes += got.length;
       pcPut(pos, got);
       return got;
     } catch (e) {
@@ -1157,6 +1163,14 @@ self.onmessage = function (ev) {
     }
   });
 };
+
+// وين وصلنا: كل ثانية نرسل كم وصل من النت وكم طلب (للحالة تحت دائرة التحميل)
+var lastNet = -1;
+setInterval(function () {
+  if (netBytes === lastNet) return;
+  lastNet = netBytes;
+  try { post({ t: "net", bytes: netBytes, reqs: netReqs }); } catch (e) {}
+}, 1000);
 
 // الجوال: نرسل حجم ذاكرة المحرك كل ٥ ثواني (يظهر في تقرير الانقطاع لو التطبيق انقفل)
 setInterval(function () {
