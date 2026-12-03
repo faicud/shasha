@@ -1,11 +1,11 @@
 {
-  "version": "0.4.23",
-  "notes": "المزامنة التلقائية صارت تلقط الكلام حتى لو فيه موسيقى وأصوات كثير، فتضبط الترجمة في حلقات وأفلام كانت ما تضبط.",
-  "pub_date": "2026-12-03T00:43:04Z",
+  "version": "0.4.24",
+  "notes": "الترجمة تتزامن في النسخ المقصوص منها مشاهد (مثل نسخ القنوات والمنصات العربية): تتبع الإزاحة جزء جزء طول الحلقة.",
+  "pub_date": "2026-12-03T01:49:50Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVFKVmo4M0IvQnpEbWY4MzUrWU9GSGNPRFN4QWttSXZUUmZpRHlUeVR6eFdPQ0d0OTZ2VUNEYzRCdisyYkhPMHdvSTd0ZWpMell4bWEzb3FtajFSL2c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjU4NTgzCWZpbGU6U2hhc2hhXzAuNC4yM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjIzCkJ2QXcwSHpFbXBubVA3UXZEWDByaDc1WURaektPRzM5YTV5d2NnL1VIeitaNGFIYzhUcytESXhsQlY3WUw5ekxjK1JJa3JWRWdhamoxRlhlTGRDSkJRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.23_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVFBQWtRdXpERlhpWUtKN1hUbnJyc3FnamcyVU4yNTdNZFE4LzAzcTlhTStBb1VlWU5IUndDeldFNk1NNWwxSW5SWXVxcU9Hb3htdzhoZml1UDg4c2cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYyNTg5CWZpbGU6U2hhc2hhXzAuNC4yNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI0CnV2ckVYTFRPNzc4YmVYUDdwMlJJcksveDMxYVRlSDM1K2ZZME9JTnJ6SnZOb3AvaEtSN2hoUTVRcysvOHZtVzFWR2svOVArMHJzR1cwaEZmTndlaUNnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.24_x64-setup.exe"
     }
   }
 }
