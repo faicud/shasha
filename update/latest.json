@@ -1,11 +1,11 @@
 {
-  "version": "0.4.25",
-  "notes": "خيار جديد للترجمة: ظل مزاح (ظل أسود صلب لتحت ولليمين).",
-  "pub_date": "2026-12-07T01:57:12Z",
+  "version": "0.4.26",
+  "notes": "مزامنة الترجمة بكاشف كلام ذكي (أسرع وأدق مع الموسيقى)، وترجمة بالذكاء الاصطناعي من صوت الحلقة لما الترجمة ما تطابق أو ما فيه ترجمة.",
+  "pub_date": "2026-12-07T03:33:52Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWNnVUNxT2xnSmhXbThxNlNvalRPcTFQMUdrRzRhZWM3bVQvYkFlUlQ2VkJmbFZXSlZPVXlNSkhsR0lzR3d2OGEzMjFyTWpITXh2emZVekhTWnJaZ1FZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjA4NjIwCWZpbGU6U2hhc2hhXzAuNC4yNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI1CmFMMGV2ZmlwZ2syczJ5YllEZURwUjdZeEVLbkRPdXhqanZnVWJZWHNGZ3FwSHZ2djB0TE0wRy8vaUNBZUNZKzQ5T0FPVzJDZE5ZZTljQVl4dXNhQUJRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.25_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVRpNEwxRlFpNEYvRUlzUmRxMENMeG1abFkxRlJwL2RXek5RWmNjb2NJTGpxbTA2SmF2Q0d5RFM0SG15V0o4QzdFbVE0RkhydFJVcjlRZXRrc05rR1FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjE0NDIzCWZpbGU6U2hhc2hhXzAuNC4yNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI2CmNIamg4ZVNuYzZ2U2dIbFVOdFVDNEdRa1VvRVB1SENPUTkzRzE3eUxKZ0ZiTTZ3bXRxWll4ejFXbHk3bTd6MytQWExHRThRN2FrdkZNMTZMQWh1TEF3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.26_x64-setup.exe"
     }
   }
 }
