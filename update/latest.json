@@ -1,11 +1,11 @@
 {
-  "version": "0.4.24",
-  "notes": "الترجمة تتزامن في النسخ المقصوص منها مشاهد (مثل نسخ القنوات والمنصات العربية): تتبع الإزاحة جزء جزء طول الحلقة.",
-  "pub_date": "2026-12-03T01:49:50Z",
+  "version": "0.4.25",
+  "notes": "خيار جديد للترجمة: ظل مزاح (ظل أسود صلب لتحت ولليمين).",
+  "pub_date": "2026-12-07T01:57:12Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVFBQWtRdXpERlhpWUtKN1hUbnJyc3FnamcyVU4yNTdNZFE4LzAzcTlhTStBb1VlWU5IUndDeldFNk1NNWwxSW5SWXVxcU9Hb3htdzhoZml1UDg4c2cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MjYyNTg5CWZpbGU6U2hhc2hhXzAuNC4yNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI0CnV2ckVYTFRPNzc4YmVYUDdwMlJJcksveDMxYVRlSDM1K2ZZME9JTnJ6SnZOb3AvaEtSN2hoUTVRcysvOHZtVzFWR2svOVArMHJzR1cwaEZmTndlaUNnPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.24_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWNnVUNxT2xnSmhXbThxNlNvalRPcTFQMUdrRzRhZWM3bVQvYkFlUlQ2VkJmbFZXSlZPVXlNSkhsR0lzR3d2OGEzMjFyTWpITXh2emZVekhTWnJaZ1FZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjA4NjIwCWZpbGU6U2hhc2hhXzAuNC4yNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI1CmFMMGV2ZmlwZ2syczJ5YllEZURwUjdZeEVLbkRPdXhqanZnVWJZWHNGZ3FwSHZ2djB0TE0wRy8vaUNBZUNZKzQ5T0FPVzJDZE5ZZTljQVl4dXNhQUJRPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.25_x64-setup.exe"
     }
   }
 }
