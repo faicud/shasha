@@ -1,11 +1,11 @@
 {
-  "version": "0.4.30",
-  "notes": "المزامنة أسرع: نتيجة الذكاء الاصطناعي تنطبق أول ما تكون واضحة.",
-  "pub_date": "2026-12-07T16:55:29Z",
+  "version": "0.4.31",
+  "notes": "شكل الترجمة صار تعدّله من قائمة الترجمة داخل الحلقة.",
+  "pub_date": "2026-12-07T23:11:51Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWFPdS81Qy9NOXkrUkRNSlhKR1N5S1dGTFc2ZU9zaTNHajl5RkVJRzREU04zc2t3bGtSS3lVSXBIRHUyMlVtQ3h3UHdmS05oVEw0QmVKYTc1L3dWZ0FZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjYyNTA1CWZpbGU6U2hhc2hhXzAuNC4zMF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjMwCkQxYld3SjBGd2hmK0M4cEJaNkNmejh1cFZZK0RVNXR1clk4ZHhFKzVZMmtmN2NQY3p1eitZb2tDL0xVejBUWlBvNWwzRjlGYitBK0h6Sm52aTJxdkFRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.30_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWNXWHd5MHdZK1dIdHR3S3NocDA3eXpCZWxPWEk4SE8rS2I2RGFpQjc4WmE2NE9ROWsvMWtJRnBnOG1id0gxYkhNL1FyU213cU12WWFaOFNKMkFyb3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Njg1MDkyCWZpbGU6U2hhc2hhXzAuNC4zMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjMxCklLeUJkMzc0eEpFN0tWd05lMXVnakh6UENCajh6OTlEcy9HWFRuaDAzVDhXYlpWeEl2bmpEY3duWVBPUUVKYlAxbWVnbTBvZGR0My90Z2hCRUVFYUF3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.31_x64-setup.exe"
     }
   }
 }
