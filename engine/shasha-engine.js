@@ -792,6 +792,25 @@ async function scanStep(ss) {
   }
 }
 
+/* ───── يسمع بس (بدون تشغيل) ─────
+ * الجوال لما يشغّل الملف بنفسه (MP4 مثلًا) ما نقدر نقرا صوته بسرعة، فنفتح المحرك "أذن" بس: ما يشغّل
+ * شي، يسمع قدّام مكان التشغيل (نفس السماع قدّام) عشان المزامنة والذكاء الاصطناعي. */
+var listenAudio = null;
+var listening = false;
+async function listenLoop() {
+  if (listening) return;
+  listening = true;
+  try {
+    while (listenAudio && !session) {
+      var did = false;
+      if (scan || scanTrash.length) did = await scanStep({ audio: listenAudio });
+      await sleep(did ? 0 : 300);
+    }
+  } finally {
+    listening = false;
+  }
+}
+
 /* ───── التشغيل ───── */
 
 function tsSec(v, s) {
@@ -1246,6 +1265,11 @@ self.onmessage = function (ev) {
   }
   if (m.t === "scan") {
     scanRequest(!!m.on, m.at, m.span);
+    return;
+  }
+  if (m.t === "listen") {
+    listenAudio = m.on && media && m.audio >= 0 ? media.streams[m.audio] || null : null;
+    if (listenAudio) listenLoop();
     return;
   }
   queue = queue.then(async function () {
