@@ -707,7 +707,12 @@ async function scanStep(ss) {
       sc.fmt = await lib.avformat_open_input_js("scan", 0, 0);
       if (!sc.fmt) throw new Error("scan open");
       var n = lib.AVFormatContext_nb_streams_sync(sc.fmt);
-      for (var i = 0; i < n; i++) lib.AVStream_discard_s_sync(lib.AVFormatContext_streams_a_sync(sc.fmt, i), i === a.index ? 0 : AVDISCARD_ALL);
+      // الصوت + الترجمات النصية (الترجمة اللي داخل الملف مرجع للمزامنة، وحجمها ما يذكر)
+      for (var i = 0; i < n; i++) {
+        var st = media.streams[i];
+        var keep = i === a.index || (st && st.type === "subtitle" && TEXT_SUBS[st.codec]);
+        lib.AVStream_discard_s_sync(lib.AVFormatContext_streams_a_sync(sc.fmt, i), keep ? 0 : AVDISCARD_ALL);
+      }
       var t = split64(Math.floor((sc.at + media.startTime) * 1e6));
       await lib.avformat_seek_file_max(sc.fmt, -1, t[0], t[1], 0);
       sc.pkt = lib.av_packet_alloc_sync();
@@ -723,13 +728,24 @@ async function scanStep(ss) {
     var code = res[0];
     var pkts = res[1][0] || [];
     var q = [];
+    var cues = [];
     for (var k = 0; k < pkts.length; k++) {
       var p = pkts[k];
-      if (p.stream_index !== a.index) continue;
+      if (p.stream_index !== a.index) {
+        var ts = media.streams[p.stream_index];
+        var sp = i64(p.pts, p.ptshi);
+        if (ts && ts.type === "subtitle" && sp !== null) {
+          var sstart = tsSec(sp, ts) - media.startTime;
+          var sdur = i64(p.duration, p.durationhi);
+          cues.push({ stream: ts.index, start: sstart, end: sstart + (sdur ? (sdur * ts.tbNum) / ts.tbDen : 3), text: subText(ts.codec, p.data) });
+        }
+        continue;
+      }
       q.push(p);
       var pts = i64(p.pts, p.ptshi);
       if (pts !== null) sc.reached = tsSec(pts, a) - media.startTime;
     }
+    if (cues.length) post({ t: "subs", cues: cues, scan: true });
     var eof = code === lib.AVERROR_EOF;
     if (q.length || eof) await audioFrames(sc.ss, q, eof);
     if (Date.now() - sc.lastPost > 1000) {
