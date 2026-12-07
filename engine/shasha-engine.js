@@ -25,6 +25,7 @@ var src = null; // القارئ من السيرفر
 var session = null; // التشغيل الحالي
 var playhead = 0;
 var wantSpeech = false;
+var wantPcm = false; // نرسل الصوت نفسه (16kHz) للواجهة
 var queue = Promise.resolve(); // نرتّب الأوامر وحدة وحدة
 
 function post(msg, transfer) {
@@ -525,7 +526,7 @@ Out.prototype.take = function () {
 
 /* ───── تحليل الكلام (للمزامنة) ─────
  * نفلتر الصوت لنطاق الكلام (300–3400Hz) ونحسب الطاقة لكل 50ms */
-function Speech(rate) {
+function Speech(rate, pcmSrc) {
   this.rate = rate;
   this.win = Math.round(rate * DT);
   // مرشّحين biquad: تمرير عالي 300Hz وتمرير منخفض 3400Hz
@@ -536,7 +537,39 @@ function Speech(rate) {
   this.n = 0;
   this.out = [];
   this.first = -1;
+  this.setPcm(pcmSrc || null);
 }
+
+/* ───── الصوت نفسه بـ 16kHz (لكاشف الكلام الذكي وللترجمة بالذكاء الاصطناعي) ─────
+ * نخلط القناتين، نفلتر فوق 7kHz (مرشّحين)، وناخذ عيّنة من كل ٣ (48k → 16k). نرسلها كل نص ثانية مع وقت أول عيّنة */
+var PCM_RATE = 16000;
+Speech.prototype.setPcm = function (src) {
+  if (this.pcmSrc && this.pcmFill) this.sendPcm();
+  this.pcmSrc = src;
+  this.pcmBuf = src ? new Float32Array(8000) : null;
+  this.pcmFill = 0;
+  this.pcmAt = 0;
+  this.d1 = biquad("lp", 7000, this.rate);
+  this.d2 = biquad("lp", 7000, this.rate);
+};
+Speech.prototype.sendPcm = function () {
+  if (!this.pcmSrc || !this.pcmFill) return;
+  var v = this.pcmBuf.slice(0, this.pcmFill);
+  post({ t: "pcm", src: this.pcmSrc, at: this.pcmAt, v: v }, [v.buffer]);
+  this.pcmFill = 0;
+};
+Speech.prototype.pushPcm = function (pos, L, R, count) {
+  var d1 = this.d1, d2 = this.d2, buf = this.pcmBuf;
+  var step = this.rate / PCM_RATE;
+  for (var i = 0; i < count; i++) {
+    var y = run(d2, run(d1, (L[i] + R[i]) * 0.5));
+    var n = pos + i;
+    if (n % step !== 0) continue;
+    if (!this.pcmFill) this.pcmAt = n / this.rate;
+    buf[this.pcmFill++] = y;
+    if (this.pcmFill === buf.length) this.sendPcm();
+  }
+};
 function biquad(kind, f, rate) {
   var w = (2 * Math.PI * f) / rate;
   var cos = Math.cos(w);
@@ -560,9 +593,18 @@ Speech.prototype.push = function (startSec, planes, count) {
   var R = planes.length > 1 ? planes[1] : planes[0];
   // نمشي بعدّاد عيّنات متصل (أوقات الإطارات متذبذبة شوي)، ونرجع لوقت الإطار بس لو فيه فجوة حقيقية
   var startSample = Math.round(startSec * this.rate);
-  if (this.next === undefined || this.next === null || Math.abs(startSample - this.next) > this.rate * 0.15) this.next = startSample;
+  if (this.next === undefined || this.next === null || Math.abs(startSample - this.next) > this.rate * 0.15) {
+    // قفزة (تقديم أو فجوة): اللي قبلها يطلع لحاله، والمرشّحات تبدأ من جديد
+    if (this.pcmSrc) {
+      this.sendPcm();
+      this.d1 = biquad("lp", 7000, this.rate);
+      this.d2 = biquad("lp", 7000, this.rate);
+    }
+    this.next = startSample;
+  }
   var pos = this.next;
   this.next += count;
+  if (this.pcmSrc) this.pushPcm(pos, L, R, count);
   var hp = this.hp, lp = this.lp;
   var hb0 = hp.b0, hb1 = hp.b1, hb2 = hp.b2, ha1 = hp.a1, ha2 = hp.a2;
   var lb0 = lp.b0, lb1 = lp.b1, lb2 = lp.b2, la1 = lp.a1, la2 = lp.a2;
@@ -606,6 +648,7 @@ Speech.prototype.flush = function () {
   this.n = 0;
 };
 Speech.prototype.send = function () {
+  this.sendPcm();
   if (this.out.length) {
     var v = new Float32Array(this.out);
     post({ t: "speech", i0: this.first, v: v }, [v.buffer]);
@@ -669,7 +712,7 @@ async function scanStep(ss) {
       await lib.avformat_seek_file_max(sc.fmt, -1, t[0], t[1], 0);
       sc.pkt = lib.av_packet_alloc_sync();
       sc.chain = await makeAudioChain(a, { channels: 2, encode: null });
-      sc.speech = new Speech(48000);
+      sc.speech = new Speech(48000, wantPcm ? "scan" : null);
       sc.ss = { chain: sc.chain, audio: a, speech: sc.speech };
       sc.lastPost = Date.now();
       return true;
@@ -979,7 +1022,7 @@ async function runSession(ss) {
   var encoding = ss.audioMode === "aac" || ss.audioMode === "ac3";
   if (a && (encoding || wantSpeech)) {
     ss.chain = await makeAudioChain(a, { channels: ss.channels, encode: ss.audioMode === "aac" || ss.audioMode === "ac3" ? ss.audioMode : null });
-    if (wantSpeech) ss.speech = new Speech(48000);
+    if (wantSpeech) ss.speech = new Speech(48000, wantPcm ? "play" : null);
   }
   await startMuxer(ss);
   if (v) {
@@ -1137,6 +1180,12 @@ self.onmessage = function (ev) {
     wantSpeech = !!m.on;
     return;
   }
+  if (m.t === "pcm") {
+    wantPcm = !!m.on;
+    if (session && session.speech) session.speech.setPcm(wantPcm ? "play" : null);
+    if (scan && scan.speech) scan.speech.setPcm(wantPcm ? "scan" : null);
+    return;
+  }
   if (m.t === "scan") {
     scanRequest(!!m.on, m.at, m.span);
     return;
@@ -1148,6 +1197,7 @@ self.onmessage = function (ev) {
         await loadLib(m.base);
       } else if (m.t === "open") {
         wantSpeech = !!m.speech;
+        wantPcm = !!m.pcm;
         lowMemory = !!m.lowMemory;
         var info = await openFile(m);
         post({ t: "info", info: info });
