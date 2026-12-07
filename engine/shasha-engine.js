@@ -499,29 +499,56 @@ async function openFile(msg) {
 }
 
 /* ───── الناتج (MP4 مجزّأ) ───── */
+// movenc يكتب حجم الصندوق (moof) صفر وبعدين يرجع يصححه. لو حد المخزن طاح في نص الصندوق، التصحيح يجينا
+// كتابة لمكان قبل (مو بالترتيب). كنا نلصقه بالآخر، فيطلع moof حجمه صفر والمشغّل يقول "ما قدر يفك"
+// (وهذا اللي كان يوقّف الصورة ويعيد المقطع بعد التقديم/الترجيع). الحين نكتب كل شي بمكانه، وما نرسل إلا صناديق كاملة.
 function Out() {
-  this.parts = [];
-  this.size = 0;
-  this.pos = 0;
+  this.buf = new Uint8Array(1 << 20);
+  this.base = 0; // مكان أول بايت في buf من بداية الناتج
+  this.size = 0; // كم بايت عندنا ما انرسلت
 }
 Out.prototype.write = function (pos, data) {
-  // movenc مع empty_moov يكتب للأمام بس
-  if (pos !== this.pos) log("non-sequential write", pos, this.pos);
-  this.parts.push(data.slice());
-  this.size += data.length;
-  this.pos = pos + data.length;
+  var off = pos - this.base;
+  if (off < 0) {
+    // تصحيح لشي انرسل خلاص (ما يصير لأننا نرسل صناديق كاملة بس)
+    log("late write", pos, this.base);
+    return;
+  }
+  var end = off + data.length;
+  if (end > this.buf.length) {
+    var nb = new Uint8Array(Math.max(end, this.buf.length * 2));
+    nb.set(this.buf.subarray(0, this.size));
+    this.buf = nb;
+  }
+  this.buf.set(data, off);
+  if (end > this.size) this.size = end;
+};
+/** الصناديق الكاملة من أول المخزن (moof حجمه صفر = لسا ما تصحح، ننتظره) */
+Out.prototype.ready = function () {
+  var b = this.buf;
+  var o = 0;
+  while (o + 8 <= this.size) {
+    var size = ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+    var hdr = 8;
+    if (size === 1) {
+      if (o + 16 > this.size) break;
+      size = (((b[o + 8] << 24) >>> 0) + (b[o + 9] << 16) + (b[o + 10] << 8) + b[o + 11]) * 4294967296 +
+        ((b[o + 12] << 24) >>> 0) + (b[o + 13] << 16) + (b[o + 14] << 8) + b[o + 15];
+      hdr = 16;
+    }
+    if (size < hdr || o + size > this.size) break;
+    o += size;
+  }
+  return o;
 };
 Out.prototype.take = function () {
-  if (!this.size) return null;
-  var buf = new Uint8Array(this.size);
-  var o = 0;
-  for (var i = 0; i < this.parts.length; i++) {
-    buf.set(this.parts[i], o);
-    o += this.parts[i].length;
-  }
-  this.parts = [];
-  this.size = 0;
-  return buf;
+  var n = this.ready();
+  if (!n) return null;
+  var out = this.buf.slice(0, n);
+  this.buf.copyWithin(0, n, this.size);
+  this.size -= n;
+  this.base += n;
+  return out;
 };
 
 /* ───── تحليل الكلام (للمزامنة) ─────
@@ -887,6 +914,8 @@ function Session(msg) {
   this.lastOut = 0; // آخر وقت (ثواني) طلع في الناتج
   this.lastVideoDts = null;
   this.aNext = null; // وقت إطار الصوت الجاي (بوحدة الناتج)
+  // الصوت يبدأ من هنا (ثواني، بعد التقديم): اللي قبله ما بينسمع
+  this.audioFrom = this.at > 1 ? this.at - 0.5 : null;
 }
 
 function setDiscard(ss) {
@@ -921,6 +950,9 @@ async function startMuxer(ss) {
   var d = lib.av_dict_set_js_sync(0, "movflags", flags, 0);
   d = lib.av_dict_set_js_sync(d, "frag_duration", "1000000", 0);
   d = lib.av_dict_set_js_sync(d, "avoid_negative_ts", "disabled", 0);
+  // بدون هذا movenc يبدأ وقت فك الصورة من وقت عرض أول إطار، فكل الصورة تتأخر عن الصوت بعدد إطارات B
+  // (٣ إطارات = ١٢٥ms في ٢٤ إطار)، ويحسب إن قائمة التعديل (elst) بتصلحها، والمشغّلات ما تقراها في الأجزاء
+  d = lib.av_dict_set_js_sync(d, "use_editlist", "0", 0);
   // avformat_write_header تبي مؤشر لمؤشر القاموس
   var dp = lib.ff_malloc_int32_list_sync([d]);
   var r = lib.avformat_write_header_sync(ss.oc, dp);
@@ -1100,6 +1132,16 @@ async function runSession(ss) {
         var sec = tsSec(pts, s) - media.startTime;
         if (sec > ss.lastOut) ss.lastOut = sec;
       } else if (s === a) {
+        // بعد التقديم: الصورة لازم تبدأ من النقطة المفتاحية (قبل المكان بثواني)، بس الصوت اللي قبل المكان
+        // ما بينسمع، فما نضيّع وقت نحوّله (التشغيل يرجع أسرع)
+        // (AC3 لازم أول حزمة منه قبل رأس الملف (delay_moov)، فالمنسوخ ننسخه عادي بس ما نفكه للمزامنة، والمحوّل AC3 ما نلمسه)
+        var early = false;
+        if (ss.audioFrom !== null) {
+          var at0 = tsSec(pts === null ? dts : pts, s);
+          if (at0 !== null && at0 - media.startTime < ss.audioFrom) early = true;
+          else ss.audioFrom = null;
+        }
+        if (early && ss.audioMode === "aac") continue;
         if (ss.audioMode === "copy") {
           writeAudio(ss, p.data, pts === null ? dts : pts, dur, p.flags, s.tbNum, s.tbDen);
           if (!v) {
@@ -1107,7 +1149,7 @@ async function runSession(ss) {
             if (as > ss.lastOut) ss.lastOut = as;
           }
         }
-        if (ss.chain) audioQueue.push(p);
+        if (ss.chain && !(early && ss.audioMode === "copy")) audioQueue.push(p);
       } else if (s && s.type === "subtitle") {
         if (pts === null) continue;
         var start = tsSec(pts, s) - media.startTime;
