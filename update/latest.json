@@ -1,11 +1,11 @@
 {
-  "version": "0.4.27",
-  "notes": "الترجمة: نتذكر ضبطها لكل حلقة، ونزامنها على الترجمة اللي داخل الملف لو موجودة، وعلى أوقات كلام الذكاء الاصطناعي.",
-  "pub_date": "2026-12-07T04:30:23Z",
+  "version": "0.4.28",
+  "notes": "إعداد جديد: مزامنة بالذكاء الاصطناعي لحالها (بدون ما يبدّل ترجمتك).",
+  "pub_date": "2026-12-07T04:49:50Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWVoZHJQeU5oY0hZWURHV1FEWENqd0JhN3VYV1pHUWpPSmdUc0VxNmhZaE1KSTkzZXRiVi9aa3lNeUJha1ZWK1A3UHVkQ3o5Um5FNVllcU4yMGV2aWd3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjE3ODE1CWZpbGU6U2hhc2hhXzAuNC4yN194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI3CktBbTRvdXl2ZDd4bUU4bnRpUjBYZzYwOVBva1M4TW4rYTl5ZHNYODlDbkFBd2E1WjQ2QzBBVHBwcXlHem1qeE9JRnl3L3ZzaVNFcUVPRXBJZFJ6Y0NnPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.27_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVo5TXV6dnJKd09UL3JjeVhEalREVUhuZElYMFpkNUtxV2RzWVBIN1ZKV2lBSndFS2dJc1hneER5d3ZvS2YxMThwRDJPeXFPbHRqYzZDUkkvSm5pelFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjE4OTgyCWZpbGU6U2hhc2hhXzAuNC4yOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjI4CkU5Vk1ENjh2VjhxYmJFSHlUV3JsalM2dlBlNFVzazRVcDBoOHhpNFVTdmdWanVlQW10TXBTS20zQkJzVktuNXJpcmhpNFZhamFHRjJ0QlZha28rdkNBPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.28_x64-setup.exe"
     }
   }
 }
