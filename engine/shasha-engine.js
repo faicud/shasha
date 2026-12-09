@@ -236,6 +236,113 @@ Source.prototype.readNet = async function (pos, want) {
   return out;
 };
 
+/* ───── البث المباشر (قنوات ومباريات) ─────
+ * Safari ما يعرض صورة HEVC داخل TS أبد (Apple قالت ما راح تدعمه)، فيشغّل الصوت والشاشة سوداء.
+ * هنا نقرأ البث باتصال واحد (القنوات غالبًا تسمح باتصال واحد) ونحطه بمكانه من أول البث، والمحرك
+ * يقرأ منه كأنه ملف كبير. اللي قرأناه وراح نمسحه (الذاكرة)، ولو المشغّل وقف (إيقاف مؤقت) نوقف السحب. */
+var LIVE_SIZE = 1099511627776; // ١ تيرا: "حجم" وهمي، البث ما له نهاية
+function LiveSource(url, headers) {
+  this.url = url;
+  this.size = LIVE_SIZE;
+  this.headers = headers || null;
+  this.chunks = []; // [{pos, data}]
+  this.base = 0; // أول بايت عندنا
+  this.end = 0; // آخر بايت وصل
+  this.readPos = 0; // أبعد مكان قرأه المحرك
+  this.done = false;
+  this.err = null;
+  this.closed = false;
+  this.waiters = [];
+  this.ctrl = new AbortController();
+  this.first = null; // أول البايتات (نعرف منها لو هو قائمة HLS مو بث)
+  this.pump();
+}
+LiveSource.prototype.keep = function () {
+  return (lowMemory ? 8 : 24) * 1024 * 1024;
+};
+LiveSource.prototype.wake = function () {
+  var w = this.waiters;
+  this.waiters = [];
+  for (var i = 0; i < w.length; i++) w[i]();
+};
+LiveSource.prototype.pump = async function () {
+  var self_ = this;
+  try {
+    var headers = {};
+    if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
+    netReqs++;
+    var res = await fetch(this.url, { headers: headers, signal: this.ctrl.signal, cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    if (!res.body) throw new Error("no body");
+    var reader = res.body.getReader();
+    for (;;) {
+      // ما أحد يقرأ (المشغّل موقّف): نوقف السحب لين يكمل، بدل ما الذاكرة تتعبى
+      while (!this.closed && this.end - this.readPos > this.keep() * 2) await sleep(200);
+      if (this.closed) break;
+      var timer;
+      var r = await Promise.race([
+        reader.read(),
+        new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, 20000); }),
+      ]);
+      clearTimeout(timer);
+      if (r.done) break;
+      var data = r.value;
+      if (!this.first) this.first = data.subarray(0, Math.min(16, data.length));
+      this.chunks.push({ pos: this.end, data: data });
+      this.end += data.length;
+      netBytes += data.length;
+      this.trim();
+      this.wake();
+    }
+    try { reader.cancel(); } catch (e) { /* ignore */ }
+  } catch (e) {
+    if (!self_.closed) self_.err = e;
+  }
+  this.done = true;
+  this.wake();
+};
+/** نمسح اللي قرأناه من زمان (نخلي شوي ورا لأن المحرك أحيانًا يرجع يقرأ اللي قبل بشوي) */
+LiveSource.prototype.trim = function () {
+  var limit = this.readPos - this.keep();
+  while (this.chunks.length > 1 && this.chunks[0].pos + this.chunks[0].data.length < limit) {
+    var c = this.chunks.shift();
+    this.base = c.pos + c.data.length;
+  }
+};
+LiveSource.prototype.close = function () {
+  this.closed = true;
+  try { this.ctrl.abort(); } catch (e) { /* ignore */ }
+  this.wake();
+};
+LiveSource.prototype.read = async function (pos, want) {
+  want = Math.max(1, Math.min(want || 65536, 1024 * 1024));
+  for (;;) {
+    if (this.closed) throw new Error("closed");
+    // المحرك يدوّر على آخر "الملف" عشان يعرف المدة: نعطيه أصفار (ما فيها شي) بدل ما ينتظر للأبد
+    if (pos > this.end + 64 * 1024 * 1024) return new Uint8Array(Math.min(want, 256 * 1024));
+    if (pos < this.base) throw new Error("live data gone");
+    if (pos < this.end) {
+      var stop = Math.min(this.end, pos + Math.max(want, 64 * 1024));
+      var out = new Uint8Array(stop - pos);
+      var o = 0;
+      for (var i = 0; i < this.chunks.length && o < out.length; i++) {
+        var c = this.chunks[i];
+        var cEnd = c.pos + c.data.length;
+        if (cEnd <= pos + o) continue;
+        var from = pos + o - c.pos;
+        var n = Math.min(c.data.length - from, out.length - o);
+        out.set(c.data.subarray(from, from + n), o);
+        o += n;
+      }
+      if (pos + out.length > this.readPos) this.readPos = pos + out.length;
+      return out;
+    }
+    if (this.done) throw this.err || new Error("live ended");
+    var self_ = this;
+    await new Promise(function (r) { self_.waiters.push(r); });
+  }
+};
+
 /* ───── أول الملف وآخره في الجهاز (IndexedDB) ─────
  * فتح الملف يقرا أوله (المعلومات وأول المقاطع، لين ٢.٥MB) وآخره (فهرس الأماكن في MKV) قبل ما يوصل للمكان،
  * يعني ٣ طلبات ورا بعض للسيرفر. نحفظ هذي الأجزاء، فلما تكمّل الحلقة بعدين نحتاج طلب واحد بس. */
@@ -337,7 +444,7 @@ async function loadLib(base) {
   self.LibAV = { base: base };
   importScripts(base + "/" + LIBAV_FILE);
   lib = await self.LibAV.LibAV({ noworker: true, base: base });
-  lib.av_log_set_level_sync(16); // أخطاء بس
+  lib.av_log_set_level_sync(self.__dbgLog || 16); // أخطاء بس
   lib.onblockread = function (name, pos, len) {
     var from = name === "scan" ? scanSrc : src;
     if (!from) return;
@@ -390,19 +497,69 @@ function videoCodecString(name, extradata, profile, level) {
   return name;
 }
 
+/**
+ * البث: المحرك ما فيه فك صورة (ينسخها بس)، فيحدد نوع الصوت بالتجربة لين يقرأ "حد الفحص" كامل. والبث يوصل بسرعة
+ * التشغيل، فحد ثابت كبير = انتظار طويل (٣ ميقا في قناة 2Mbps = ١١ ثانية). فنقيس سرعة البث أول ثانية ونخلي الحد
+ * حوالي ثانيتين منه. لو ما لقينا أول صورة كاملة (معلومات الصورة)، نعيد بحد أكبر (اللي وصل محفوظ، فالإعادة سريعة).
+ */
+async function openLive() {
+  var t0 = Date.now();
+  var e0 = src.end;
+  while (Date.now() - t0 < 1000 && !src.done) await sleep(50);
+  var rate = Math.max(1, src.end - e0);
+  var size = Math.min(3000000, Math.max(400000, Math.round(rate * 2)));
+  for (var attempt = 0; ; attempt++) {
+    var opts = lib.av_dict_set_js_sync(0, "probesize", String(size), 0);
+    opts = lib.av_dict_set_js_sync(opts, "analyzeduration", "4000000", 0);
+    // آخر "الملف" ما له معنى في البث (كان يقرأ ٣٠ ميقا أصفار يدوّر فيها على المدة)
+    opts = lib.av_dict_set_js_sync(opts, "skip_estimate_duration_from_pts", "1", 0);
+    fmt = await lib.avformat_open_input_js("in", 0, opts);
+    if (!fmt) throw new Error("open failed");
+    var r = await lib.avformat_find_stream_info(fmt, 0);
+    if (r < 0) throw new Error("stream info failed");
+    var ok = true;
+    var n = lib.AVFormatContext_nb_streams_sync(fmt);
+    for (var i = 0; i < n; i++) {
+      var par = lib.AVStream_codecpar_sync(lib.AVFormatContext_streams_a_sync(fmt, i));
+      if (lib.AVCodecParameters_codec_type_sync(par) !== 0) continue;
+      if (!(lib.AVCodecParameters_width_sync(par) > 0) || !(lib.AVCodecParameters_extradata_size_sync(par) > 0)) ok = false;
+    }
+    if (self.__dbgLog) post({ t: "dbg", msg: "live open " + (Date.now() - t0) + "ms probe=" + size + " ok=" + ok + " read=" + src.readPos });
+    if (ok || size >= 3000000 || attempt >= 2) return;
+    lib.avformat_close_input_js_sync(fmt);
+    fmt = 0;
+    size = Math.min(3000000, size * 3);
+  }
+}
+
 async function openFile(msg) {
   await loadLib(msg.base);
   if (src) src.close();
-  await pcLoad(msg.cacheKey, msg.size);
-  src = new Source(msg.url, msg.size, msg.headers);
+  var live = !!msg.live;
+  if (live) {
+    pc = null;
+    src = new LiveSource(msg.url, msg.headers);
+    // أول البث: لو هو قائمة HLS (نص) مو بث TS، المحرك ما يقدر عليه (الواجهة تشغّله بـ hls.js)
+    var waited = 0;
+    while (!src.first && !src.done && waited < 20000) { await sleep(50); waited += 50; }
+    if (src.first && String.fromCharCode.apply(null, Array.prototype.slice.call(src.first, 0, 7)) === "#EXTM3U") throw new Error("hls");
+    if (!src.first && src.err) throw src.err;
+  } else {
+    await pcLoad(msg.cacheKey, msg.size);
+    src = new Source(msg.url, msg.size, msg.headers);
+  }
   try { lib.unlink_sync("in"); } catch (e) { /* ignore */ }
-  await lib.mkblockreaderdev("in", msg.size);
-  var opts = lib.av_dict_set_js_sync(0, "probesize", "2500000", 0);
-  opts = lib.av_dict_set_js_sync(opts, "analyzeduration", "3000000", 0);
-  fmt = await lib.avformat_open_input_js("in", 0, opts);
-  if (!fmt) throw new Error("open failed");
-  var r = await lib.avformat_find_stream_info(fmt, 0);
-  if (r < 0) throw new Error("stream info failed");
+  await lib.mkblockreaderdev("in", live ? LIVE_SIZE : msg.size);
+  if (live) {
+    await openLive();
+  } else {
+    var opts = lib.av_dict_set_js_sync(0, "probesize", "2500000", 0);
+    opts = lib.av_dict_set_js_sync(opts, "analyzeduration", "3000000", 0);
+    fmt = await lib.avformat_open_input_js("in", 0, opts);
+    if (!fmt) throw new Error("open failed");
+    var r = await lib.avformat_find_stream_info(fmt, 0);
+    if (r < 0) throw new Error("stream info failed");
+  }
   inPkt = lib.av_packet_alloc_sync();
 
   var n = lib.AVFormatContext_nb_streams_sync(fmt);
@@ -475,9 +632,11 @@ async function openFile(msg) {
     audio: streams.filter(function (x) { return x.type === "audio"; }),
     subs: streams.filter(function (x) { return x.type === "subtitle" && TEXT_SUBS[x.codec]; }),
     container: lib.shasha_fmt_name_sync(fmt) || "",
-    duration: lib.shasha_fmt_duration_sync(fmt),
+    // البث ما له مدة (المحرك يحسبها من "الحجم" الوهمي فتطلع خيالية)
+    duration: live ? 0 : lib.shasha_fmt_duration_sync(fmt),
     startTime: lib.shasha_fmt_start_sync(fmt),
     chapters: chapters,
+    live: live,
   };
   media.noDts = /matroska|webm/.test(media.container);
   var plain = function (x) {
@@ -986,6 +1145,11 @@ async function startMuxer(ss) {
 }
 
 function writePacket(ss, outIndex, data, pts, dts, dur, flags, tbNum, tbDen) {
+  if (media.shift) {
+    var sh = Math.round((media.shift * tbDen) / tbNum);
+    if (pts !== null) pts -= sh;
+    if (dts !== null) dts -= sh;
+  }
   var to = ss.tbOut[outIndex];
   var k = (tbNum * to[1]) / (tbDen * to[0]);
   var p = pts === null ? null : Math.round(pts * k);
@@ -1009,6 +1173,7 @@ function writePacket(ss, outIndex, data, pts, dts, dur, flags, tbNum, tbDen) {
  * ونرجع لوقت الملف بس لو فيه فجوة حقيقية (أكثر من 150ms).
  */
 function writeAudio(ss, data, pts, dur, flags, tbNum, tbDen) {
+  if (media.shift && pts !== null) pts -= Math.round((media.shift * tbDen) / tbNum);
   var to = ss.tbOut[ss.aOut];
   var k = (tbNum * to[1]) / (tbDen * to[0]);
   var p = pts === null ? null : Math.round(pts * k);
@@ -1074,7 +1239,8 @@ async function runSession(ss) {
   var a = ss.audio;
   // نقطة البداية: أقرب نقطة مفتاحية قبل المكان المطلوب
   var target = Math.max(0, ss.at + media.startTime);
-  if (ss.at > 0.5 || session.readAny) {
+  // البث المباشر ما فيه تقديم: نكمل من وين ما وصلنا
+  if (!media.live && (ss.at > 0.5 || session.readAny)) {
     // قريب من البداية: نسمح لحد ثانية بعد المكان، لأن أول نقطة مفتاحية غالبًا بعد الصفر بأجزاء من الثانية،
     // والبحث عن "قبل الصفر" كان يطيّحنا على النقطة الثانية (بعد ٤-١٠ ثواني) ويعلّق التشغيل على 0:00
     var us = Math.floor((ss.at < 1 ? target + 1 : target) * 1e6);
@@ -1086,6 +1252,13 @@ async function runSession(ss) {
     }
   }
   setDiscard(ss);
+  // AAC داخل TS (البث خصوصًا) يجي بترويسة ADTS ومعلوماته مو في رأس الملف، و MP4 يبيها في الرأس (وإلا
+  // "Malformed AAC" والمشغّل يرفض). فنفكه ونرجع نحوّله AAC (خفيف، أسرع من التشغيل بعشرين مرة)
+  if (a && a.codec === "aac" && ss.audioMode === "copy" && /mpegts/.test(media.container)) {
+    ss.audioMode = "aac";
+    // (المحوّل يطلع ستيريو أو 5.1 بس؛ الجوال ستيريو دايم)
+    ss.channels = ss.channels === 6 && !lowMemory ? 6 : 2;
+  }
   var encoding = ss.audioMode === "aac" || ss.audioMode === "ac3";
   if (a && (encoding || wantSpeech)) {
     ss.chain = await makeAudioChain(a, { channels: ss.channels, encode: ss.audioMode === "aac" || ss.audioMode === "ac3" ? ss.audioMode : null });
@@ -1140,6 +1313,16 @@ async function runSession(ss) {
       var pts = i64(p.pts, p.ptshi);
       var dts = i64(p.dts, p.dtshi);
       var dur = i64(p.duration, p.durationhi);
+      // البث: دخلنا من نص المقطع، فالصورة لازم تبدأ من أول صورة كاملة (والصوت معها)، وإلا Safari ما يعرض شي
+      if (media.live && v && !ss.gotKey) {
+        if (s === v && p.flags & 1) {
+          ss.gotKey = true;
+          // أول صورة كاملة تصير بداية الوقت (0)، عشان التشغيل يبدأ على طول بدون فراغ قبلها
+          // (مرة وحدة للبث كله: الجلسات اللي بعدها (تغيير الصوت) تكمل على نفس الوقت)
+          if (media.shift == null) media.shift = Math.max(0, tsSec(pts === null ? dts : pts, s) - media.startTime);
+        }
+        else if (s === v || s === a) continue;
+      }
       if (s === v) {
         if (pts === null) pts = dts;
         if (pts === null) continue;
@@ -1148,7 +1331,7 @@ async function runSession(ss) {
         if (media.noDts || (ss.lastVideoDts !== null && dts <= ss.lastVideoDts)) dts = videoDts(ss, pts);
         else ss.lastVideoDts = dts;
         writePacket(ss, ss.vOut, p.data, pts, dts, dur, p.flags, s.tbNum, s.tbDen);
-        var sec = tsSec(pts, s) - media.startTime;
+        var sec = tsSec(pts, s) - media.startTime - (media.shift || 0);
         if (sec > ss.lastOut) ss.lastOut = sec;
       } else if (s === a) {
         // بعد التقديم: الصورة لازم تبدأ من النقطة المفتاحية (قبل المكان بثواني)، بس الصوت اللي قبل المكان
@@ -1161,10 +1344,15 @@ async function runSession(ss) {
           else ss.audioFrom = null;
         }
         if (early && ss.audioMode === "aac") continue;
+        // البث: صوت قبل أول صورة كاملة (يجي بعدها بالترتيب أحيانًا) ما نحتاجه، كان يطلع بوقت سالب
+        if (media.live && media.shift != null) {
+          var at1 = tsSec(pts === null ? dts : pts, s);
+          if (at1 !== null && at1 - media.startTime < media.shift) continue;
+        }
         if (ss.audioMode === "copy") {
           writeAudio(ss, p.data, pts === null ? dts : pts, dur, p.flags, s.tbNum, s.tbDen);
           if (!v) {
-            var as = tsSec(pts, s) - media.startTime;
+            var as = tsSec(pts, s) - media.startTime - (media.shift || 0);
             if (as > ss.lastOut) ss.lastOut = as;
           }
         }
@@ -1278,6 +1466,8 @@ self.onmessage = function (ev) {
         // تجهيز مسبق: نحمّل FFmpeg وإحنا ننتظر رابط الملف
         await loadLib(m.base);
       } else if (m.t === "open") {
+        // البث المباشر: ما نحلل الكلام (ما فيه مزامنة ولا سماع قدّام)
+        if (m.live) m.speech = false;
         wantSpeech = !!m.speech;
         wantPcm = !!m.pcm;
         lowMemory = !!m.lowMemory;
