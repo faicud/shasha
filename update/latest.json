@@ -1,11 +1,11 @@
 {
-  "version": "0.4.31",
-  "notes": "شكل الترجمة صار تعدّله من قائمة الترجمة داخل الحلقة.",
-  "pub_date": "2026-12-07T23:11:51Z",
+  "version": "0.4.32",
+  "notes": "البث المباشر يشتغل بمحرك mpv دايم وما يعلّق، والتبديل بين المصادر صار ثابت.",
+  "pub_date": "2026-12-09T20:21:08Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWNXWHd5MHdZK1dIdHR3S3NocDA3eXpCZWxPWEk4SE8rS2I2RGFpQjc4WmE2NE9ROWsvMWtJRnBnOG1id0gxYkhNL1FyU213cU12WWFaOFNKMkFyb3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Njg1MDkyCWZpbGU6U2hhc2hhXzAuNC4zMV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjMxCklLeUJkMzc0eEpFN0tWd05lMXVnakh6UENCajh6OTlEcy9HWFRuaDAzVDhXYlpWeEl2bmpEY3duWVBPUUVKYlAxbWVnbTBvZGR0My90Z2hCRUVFYUF3PT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.31_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVhNbkV5dURiQW9BVTZlcTVYVUVta0JqaGxPZml6VXdpWVZQZUo3Tm5NdFR2T0ZPWC96Z3VsRGJ0V1RhZlNhaEZNd0phMmhuWVVTOUdoZUJucEI4aWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQ3NjUxCWZpbGU6U2hhc2hhXzAuNC4zMl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjMyCjV4eXAwYzlWRmovTDRFSWxyYWt4aTRvV3BrVklqM3FXbU9zQkFHaWJvMnlvWDNhWVJsbTVJSTZERHJMY0xobkZWNHVqRGNmV0hRZEpGdyszd3NhWkFnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.32_x64-setup.exe"
     }
   }
 }
