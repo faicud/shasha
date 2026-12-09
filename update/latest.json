@@ -1,11 +1,11 @@
 {
-  "version": "0.4.34",
-  "notes": "البث المباشر: ما يفتح اتصالات ثانية بالقناة وقت البحث عن الترجمة أو المعاينة.",
-  "pub_date": "2026-12-09T21:55:07Z",
+  "version": "0.4.35",
+  "notes": "البث المباشر بألوان طبيعية (كان غامق زيادة في قنوات HDR).",
+  "pub_date": "2026-12-09T22:55:54Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVRnQzVuS0RyOHp4Q0JYY29NOXpYMlFCK1FFVnErS3cwcVlPNTZWdEdPbGVtWmdoWEkrTXBBVVlCa3FJUFJoS01ySFRCeHA1eFg4WmlZSjFhcXVyb1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODUzMjgxCWZpbGU6U2hhc2hhXzAuNC4zNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM0CmxVSVk5YmlPTWE1dGZFWHU4NGJaeG5NVjdUOWZBdHZNVDNvTmo1SkF1QW16WTVYb1ZVRHZ3NkpqUTJrdGZ6Y3N1ZDBnS1VONE5yMGN6Yndzb2RTL0NBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.34_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWFmTGVrN2ZkZ21jOSt2S2FNVHBFN3hGVkFZWGt4WGt3c3dmMkxpbStkQmxwNFdkcnF3V3ZqUGNXUDVKWElVL0gvQko5aGZMdmE1L1BtVHh5bHZYRmdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODU2OTQ5CWZpbGU6U2hhc2hhXzAuNC4zNV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM1CmhxZ1k5QnRoS1E1YnBMY0dtdEppSnRxRDFGUXJKVk9ScUFCMDA0T3FlamFDRng2akhyOWRMaFNWenhCcndwNk5SekNjL3lGajFpUG5mUXBrY3AxekR3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.35_x64-setup.exe"
     }
   }
 }
