@@ -1,11 +1,11 @@
 {
-  "version": "0.4.33",
-  "notes": "البث المباشر يفتح اتصال واحد بس بالقناة (ما يقطع نفسه).",
-  "pub_date": "2026-12-09T20:38:51Z",
+  "version": "0.4.34",
+  "notes": "البث المباشر: ما يفتح اتصالات ثانية بالقناة وقت البحث عن الترجمة أو المعاينة.",
+  "pub_date": "2026-12-09T21:55:07Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVZ2c21sTmZSd014RlFwd3BjaUtTZFdjTDRua3lKY2hrZXJJbjU3bnFwcVlLd3N0V0dZeHhKS1p2TUVTZXpHclZWSk5ZelRnc2FiWWE1TmduTnRiM1FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODQ4NzMwCWZpbGU6U2hhc2hhXzAuNC4zM194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjMzCjJVNkFXYmNVR0dUeUZVRWc3eW1MWEY5aHVuaGtlNWRiSGl1bXFLTjlRd2xscTY4NjN5bG55dEdqTzB6VnV3WUVDZGtKaEdMUWJ3enRVaWF5WnVIYkN3PT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.33_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVRnQzVuS0RyOHp4Q0JYY29NOXpYMlFCK1FFVnErS3cwcVlPNTZWdEdPbGVtWmdoWEkrTXBBVVlCa3FJUFJoS01ySFRCeHA1eFg4WmlZSjFhcXVyb1FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODUzMjgxCWZpbGU6U2hhc2hhXzAuNC4zNF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM0CmxVSVk5YmlPTWE1dGZFWHU4NGJaeG5NVjdUOWZBdHZNVDNvTmo1SkF1QW16WTVYb1ZVRHZ3NkpqUTJrdGZ6Y3N1ZDBnS1VONE5yMGN6Yndzb2RTL0NBPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.34_x64-setup.exe"
     }
   }
 }
