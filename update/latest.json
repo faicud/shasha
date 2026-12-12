@@ -1,11 +1,11 @@
 {
-  "version": "0.4.36",
-  "notes": "مزامنة الترجمة أدق: تطابق بدايات الكلام مع بدايات الأسطر، ولو الترجمة ما تطابق تجرب غيرها.",
-  "pub_date": "2026-12-12T00:59:39Z",
+  "version": "0.4.37",
+  "notes": "الترجمة الكويسة ما تتبدّل بترجمة الذكاء الاصطناعي إلا لو أكيد إنها لنسخة ثانية.",
+  "pub_date": "2026-12-12T01:22:15Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWI0UW5RaElOTEtkMjN5T3AxMDZjQkIwS2xheUxTSUcyblU0cnczSzhZV0tvVDhTaERKN2hIb3lNSmR4K09QRnVHSi90RjhleDZPcHhiaHRKam1yU0FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDM3MTY4CWZpbGU6U2hhc2hhXzAuNC4zNl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM2ClNGNzNxR0c2ZWlnaXpVUGlwNkM1ZmVMeFhnL0RFMjZ5NUJGWEd6ZFYrT29MRzlwUXE1aDJRZlV1SXFwdzNXSEJVYy9Jb2lEeFFudWNVUlA1bHU3b0FBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.36_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVMrZ1FzOGJIS2VYdmw3OUVXL2E4TnJOZjZMalQ3YmM4K1hEcjhMbnBscXNOMTRSbkJZWDEyeThuN09HM21JWmV2REZzM2tVVnQydDFXbXZleFh0NEFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDM4NTIwCWZpbGU6U2hhc2hhXzAuNC4zN194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM3CkdqWitvbC9aNlI1TWdBZHFZQWxXUVkxNWNrY0VHbFJ1SUtSRmk1UkFYVmJTa3o1K2N5Sk4zblQrUXBSTUp2VFF3TUhlT3NZSVlhVnB3QjljRUZMSUFnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.37_x64-setup.exe"
     }
   }
 }
