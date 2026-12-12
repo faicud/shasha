@@ -58,9 +58,12 @@ function split64(v) {
  * ونحتفظ بآخر القطع اللي أرسلناها عشان لو رجعت المكتبة خطوة لورا ما نحتاج اتصال جديد. */
 var lowMemory = false; // الجوال: كاش ودفعات أصغر
 
-function Source(url, size, headers) {
+function Source(url, size, headers, eager) {
   this.url = url;
   this.size = size;
+  // ملف التشغيل: يكمل ينزّل قدّام بنفسه (اتصال واحد ورا الثاني بدون وقفة)، شوف stream تحت
+  this.eager = !!eager;
+  this.st = null;
   // خانات لازم تنرسل مع كل طلب (بعض الإضافات تطلب مفتاح، مثل X-ArabMedia-Key)
   this.headers = headers || null;
   this.conn = null; // {pos, reader, ctrl, left: Uint8Array|null}
@@ -82,6 +85,148 @@ Source.prototype.drop = function () {
   if (c) {
     try { c.ctrl.abort(); } catch (e) { /* ignore */ }
   }
+  var st = this.st;
+  this.st = null;
+  if (st) {
+    st.dead = true;
+    try { if (st.ctrl) st.ctrl.abort(); } catch (e) { /* ignore */ }
+    st.wake();
+  }
+};
+
+/* ───── ملف التشغيل: نزّل قدّام بدون وقفة ─────
+ * قبل: نطلب ١٢MB، وما نطلب اللي بعدها إلا لما المحرك يخلص يقرا الأولى (والمحرك يمشي بسرعة التشغيل)،
+ * فكل ١٢MB فيها وقفة + وقت أول رد من السيرفر. ملف 4K (١٥ ميقابت) = كل ٦ ثواني وقفة، والنت يتعطل نصه.
+ * الحين: نفس الطلبات المحدودة باتصال واحد، بس أول ما تخلص وحدة نطلب اللي بعدها على طول، ونحتفظ قدّام
+ * لين حد معيّن (الجوال ١٦MB) وبعدها نوقف لين المحرك يقرا. */
+Source.prototype.aheadLimit = function () {
+  return (lowMemory ? 16 : 48) * 1024 * 1024;
+};
+
+function raceTimeout(p, ms) {
+  var timer;
+  return Promise.race([
+    p.then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; }),
+    new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, ms); }),
+  ]);
+}
+
+Source.prototype.stream = function (pos) {
+  this.drop();
+  var st = { pos: pos, end: pos, chunks: [], queued: 0, done: false, err: null, dead: false, ctrl: null, waiters: [], drains: [] };
+  st.wake = function () {
+    var w = st.waiters;
+    st.waiters = [];
+    for (var i = 0; i < w.length; i++) w[i]();
+  };
+  st.drained = function () {
+    var w = st.drains;
+    st.drains = [];
+    for (var i = 0; i < w.length; i++) w[i]();
+  };
+  this.st = st;
+  log("open", pos);
+  this.pump(st);
+  return st;
+};
+
+Source.prototype.pump = async function (st) {
+  var span = (lowMemory ? 12 : 32) * 1024 * 1024;
+  var self_ = this;
+  var full = function () { return !st.dead && st.queued >= self_.aheadLimit(); };
+  var room = function () { return new Promise(function (r) { st.drains.push(r); }); };
+  try {
+    while (!st.dead && !this.closed) {
+      if (this.size > 0 && st.end >= this.size) break;
+      while (full()) await room();
+      if (st.dead) break;
+      var start = st.end;
+      var stop = this.size > 0 ? Math.min(this.size - 1, start + span - 1) : -1;
+      var headers = { Range: "bytes=" + start + "-" + (stop >= 0 ? stop : "") };
+      if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
+      st.ctrl = new AbortController();
+      netReqs++;
+      var res = await raceTimeout(fetch(this.url, { headers: headers, signal: st.ctrl.signal, cache: "no-store" }), this.timeout);
+      if (res.status !== 206 && !(res.status === 200 && start === 0)) throw new Error("HTTP " + res.status);
+      if (!res.body) throw new Error("no body");
+      var whole = res.status === 200;
+      var reader = res.body.getReader();
+      var got = 0;
+      try {
+        for (;;) {
+          // قدّام كفاية: نوقف نقرا (Safari يكمل يحمّل الطلب نفسه بس، وحجمه محدود)
+          while (full()) await room();
+          if (st.dead) break;
+          var w0 = Date.now();
+          var r = await raceTimeout(reader.read(), this.timeout);
+          if (r.done || st.dead) break;
+          var data = r.value;
+          // سرعة النت الحقيقية: بس الوقت اللي ننتظر فيه النت (مو وقت ما وقفنا لأننا قدّام كفاية)
+          netBusy += Date.now() - w0;
+          netBusyBytes += data.length;
+          st.chunks.push(data);
+          st.queued += data.length;
+          st.end += data.length;
+          got += data.length;
+          netBytes += data.length;
+          st.wake();
+        }
+      } finally {
+        try { reader.cancel(); } catch (e) { /* ignore */ }
+      }
+      if (whole || st.dead) break;
+      // السيرفر قفل الطلب بدون ما يرسل شي: خطأ (القراءة تعيد المحاولة)
+      if (!got) throw new Error("empty range");
+    }
+  } catch (e) {
+    if (!st.dead) st.err = e;
+  }
+  st.done = true;
+  st.wake();
+};
+
+/** يشيل n بايت من أول اللي نزل (ويرجعها لو keep) */
+Source.prototype.takeFrom = function (st, n, keep) {
+  var out = keep && st.chunks.length && st.chunks[0].length >= n ? null : keep ? new Uint8Array(n) : null;
+  var o = 0;
+  while (o < n && st.chunks.length) {
+    var c = st.chunks[0];
+    var m = Math.min(c.length, n - o);
+    if (keep) {
+      if (out) out.set(c.subarray(0, m), o);
+      else out = c.subarray(0, m);
+    }
+    if (m === c.length) st.chunks.shift();
+    else st.chunks[0] = c.subarray(m);
+    o += m;
+  }
+  st.pos += o;
+  st.queued -= o;
+  st.drained();
+  return out;
+};
+
+Source.prototype.readStream = async function (pos, want) {
+  var st = this.st;
+  // الطلب الحالي ينفع لو المكان داخل اللي نزل أو بعده بشوي
+  if (!st || st.dead || pos < st.pos || pos - st.end > 3 * 1024 * 1024) {
+    st = this.stream(pos);
+    this.seq = 0;
+  } else {
+    this.seq++;
+  }
+  var left = this.size > 0 ? this.size - pos : Infinity;
+  var target = Math.min(left, Math.max(want, this.seq > 3 ? (lowMemory ? 1024 * 1024 : 2 * 1024 * 1024) : 256 * 1024));
+  for (;;) {
+    if (st.dead || this.closed) throw new Error("closed");
+    if (st.pos < pos) this.takeFrom(st, Math.min(pos - st.pos, st.queued), false);
+    if (st.pos === pos && (st.queued >= target || (st.done && st.queued > 0))) break;
+    if (st.done) throw st.err || new Error("eof");
+    await raceTimeout(new Promise(function (r) { st.waiters.push(r); }), this.timeout);
+  }
+  var out = this.takeFrom(st, Math.min(target, st.queued), true);
+  this.remember(pos, out);
+  return out;
 };
 
 Source.prototype.open = function (pos) {
@@ -148,6 +293,16 @@ Source.prototype.remember = function (pos, data) {
 /** كم وصلنا من النت (يطلع للمستخدم وقت التحميل عشان نعرف وين التأخير) */
 var netBytes = 0;
 var netReqs = 0;
+var netBusy = 0; // ملّي ثانية انتظرنا فيها النت (ملف التشغيل)
+var netBusyBytes = 0;
+var netRate = 0; // بايت/ث (متوسط متحرك)
+
+/** النت يلحق على الملف بفرق كبير؟ (لو لا، ما نسمع قدّام: يسحب من نفس النت اللي يحتاجه التشغيل) */
+function netRoomy() {
+  if (!media || !src || !(media.duration > 0) || !(src.size > 0) || !netRate) return true;
+  var need = src.size / media.duration;
+  return netRate >= need * 2.2;
+}
 
 Source.prototype.read = async function (pos, want) {
   var cached = this.fromCache(pos);
@@ -160,8 +315,8 @@ Source.prototype.read = async function (pos, want) {
   for (;;) {
     if (this.closed) throw new Error("closed");
     try {
-      var got = await this.readNet(pos, want);
-      netBytes += got.length;
+      var got = this.eager ? await this.readStream(pos, want) : await this.readNet(pos, want);
+      if (!this.eager) netBytes += got.length;
       pcPut(pos, got);
       return got;
     } catch (e) {
@@ -546,7 +701,7 @@ async function openFile(msg) {
     if (!src.first && src.err) throw src.err;
   } else {
     await pcLoad(msg.cacheKey, msg.size);
-    src = new Source(msg.url, msg.size, msg.headers);
+    src = new Source(msg.url, msg.size, msg.headers, true);
   }
   try { lib.unlink_sync("in"); } catch (e) { /* ignore */ }
   await lib.mkblockreaderdev("in", live ? LIVE_SIZE : msg.size);
@@ -882,6 +1037,9 @@ async function scanStep(ss) {
   var sc = scan;
   var a = ss.audio;
   if (!sc || sc.done || !a || !src) return false;
+  // التشغيل نفسه (مو "أذن" بس) والنت بالكاد يلحق على الملف (4K مثلًا): ما نسمع قدّام، التشغيل أهم.
+  // المزامنة والذكاء الاصطناعي ياخذون الصوت من التشغيل نفسه (أبطأ شوي بس بدون تقطيع)
+  if (session && !netRoomy()) return false;
   try {
     if (!sc.fmt) {
       sc.src = new Source(src.url, src.size, src.headers);
@@ -1489,9 +1647,17 @@ self.onmessage = function (ev) {
 // وين وصلنا: كل ثانية نرسل كم وصل من النت وكم طلب (للحالة تحت دائرة التحميل)
 var lastNet = -1;
 setInterval(function () {
+  // كل ثانية: لو انتظرنا النت وقت كافي نحدّث السرعة (أوزان: الجديد ربع)
+  if (netBusy >= 400) {
+    var r = (netBusyBytes * 1000) / netBusy;
+    netRate = netRate ? netRate * 0.75 + r * 0.25 : r;
+    netBusy = 0;
+    netBusyBytes = 0;
+  }
   if (netBytes === lastNet) return;
   lastNet = netBytes;
-  try { post({ t: "net", bytes: netBytes, reqs: netReqs }); } catch (e) {}
+  var need = media && media.duration > 0 && src && src.size > 0 ? src.size / media.duration : 0;
+  try { post({ t: "net", bytes: netBytes, reqs: netReqs, rate: Math.round(netRate), need: Math.round(need) }); } catch (e) {}
 }, 1000);
 
 // الجوال: نرسل حجم ذاكرة المحرك كل ٥ ثواني (يظهر في تقرير الانقطاع لو التطبيق انقفل)
