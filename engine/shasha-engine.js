@@ -316,7 +316,7 @@ Source.prototype.read = async function (pos, want) {
     if (this.closed) throw new Error("closed");
     try {
       var got = this.eager ? await this.readStream(pos, want) : await this.readNet(pos, want);
-      if (!this.eager) netBytes += got.length;
+      // (ملف السماع قدّام ما ينحسب: عشان "وصل شي من النت" يعني ملف التشغيل نفسه)
       pcPut(pos, got);
       return got;
     } catch (e) {
