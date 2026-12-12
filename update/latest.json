@@ -1,11 +1,11 @@
 {
-  "version": "0.4.38",
-  "notes": "زر رجوع في صفحة الفيلم والمسلسل، ومصدر مقترح (أعلى جودة شغّالة)، وتحسينات المزامنة",
-  "pub_date": "2026-12-12T21:21:13Z",
+  "version": "0.4.39",
+  "notes": "قائمة الترجمة تقول أي إضافة ترجمة ما ردّت وفيها جرّب مرة ثانية، وتحسينات التشغيل",
+  "pub_date": "2026-12-12T21:51:04Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVROQXB0bjF5VXlXenJoTndlU1NjbE40TEZqcGtVQU43VWJBUm04Z1JTenppUTB2SmFxVHh3MWFTR3BJblZLbGJNbWFwZUZreGRqaGhEbXhkQjQ2dEE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTEwNDE0CWZpbGU6U2hhc2hhXzAuNC4zOF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM4CjdRR2ZZa2J5Z1hod1dWL2pnRWN3cXg4T1lKNHcvRE1WRUEycHFnM2MxbUJKZXNEb2FxcEhXQ0kwT1ZNaEdLMi9GVWk5OHJQUEVSeFRhenh4eGVEQUNBPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.38_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVE1OUFBZ1FTM1JLQXpQM1JybVFFa0VrOEJONnpmcENUdTM0MG1PeW1SbTRzQUtPNmFSVzNvdklkNGpwV2NIdTJ6WkIzeGxZc3Ewa2NsdFZwYWR2cXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTEyMTk0CWZpbGU6U2hhc2hhXzAuNC4zOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM5ClUvdFF2NlA5SldKc0tIb2FYOStJaTUxc3V1OTF4R1d2Z0U5aVkzbTZKMFlZY3lkb2hlYUx6anZNTVUwZXYrWHBzbTZMTXVhK3VIMlhnSDdic2VieUJRPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.39_x64-setup.exe"
     }
   }
 }
