@@ -1398,6 +1398,8 @@ async function runSession(ss) {
   // نقطة البداية: أقرب نقطة مفتاحية قبل المكان المطلوب
   var target = Math.max(0, ss.at + media.startTime);
   // البث المباشر ما فيه تقديم: نكمل من وين ما وصلنا
+  // نبدأ من نص الملف/البث: أول صورة لازم تكون كاملة (شوف ss.vFloor تحت)
+  ss.midStart = media.live || ss.at > 0.5 || !!session.readAny;
   if (!media.live && (ss.at > 0.5 || session.readAny)) {
     // قريب من البداية: نسمح لحد ثانية بعد المكان، لأن أول نقطة مفتاحية غالبًا بعد الصفر بأجزاء من الثانية،
     // والبحث عن "قبل الصفر" كان يطيّحنا على النقطة الثانية (بعد ٤-١٠ ثواني) ويعلّق التشغيل على 0:00
@@ -1424,7 +1426,8 @@ async function runSession(ss) {
   }
   await startMuxer(ss);
   if (v) {
-    ss.reorder = Math.max(v.delay || 0, 3);
+    // نافذة ترتيب الصور لحساب وقت الفك: HEVC (x265 بإطارات B كثيرة وهرمية) يحتاج أوسع، والأوسع ما يضر
+    ss.reorder = Math.max(v.delay || 0, v.codec === "hevc" ? 6 : 4);
     ss.frameDur = Math.max(1, Math.round(v.tbDen / (v.tbNum * (v.fps || 24))));
   }
 
@@ -1484,10 +1487,24 @@ async function runSession(ss) {
       if (s === v) {
         if (pts === null) pts = dts;
         if (pts === null) continue;
+        // بداية من النص (تكملة حلقة، تقديم، بث): نبدأ من أول صورة كاملة، والصور اللي بعدها وقتها قبلها
+        // (صور "قيادية" في 4K المضغوط بـ x265: تعتمد على صور قبل نقطة البداية ما عندنا) نرميها.
+        // كانت تطلع للآيباد صور ناقصة، و Safari يوقف الصورة والصوت يكمل
+        // (HEVC بس: المواصفة تقول هالصور ما تعتمد عليها اللي بعدها، فرميها سليم. في H.264 ممكن يعتمد عليها غيرها)
+        if (v.codec === "hevc") {
+          if (ss.vFloor == null) {
+            if (ss.midStart && !(p.flags & 1)) continue;
+            ss.vFloor = pts;
+          } else if (pts < ss.vFloor) {
+            continue;
+          }
+        }
         // لو الملف ما فيه DTS نحسبه لكل الإطارات (ما نخلط بين المحسوب واللي من الملف)
         if (dts === null) media.noDts = true;
         if (media.noDts || (ss.lastVideoDts !== null && dts <= ss.lastVideoDts)) dts = videoDts(ss, pts);
         else ss.lastVideoDts = dts;
+        // وقت الفك بعد وقت العرض = MP4 يرفض الإطار (يضيع وتخرب الصور اللي تعتمد عليه): نأخر العرض جزء من الثانية بداله
+        if (dts > pts) pts = dts;
         writePacket(ss, ss.vOut, p.data, pts, dts, dur, p.flags, s.tbNum, s.tbDen);
         var sec = tsSec(pts, s) - media.startTime - (media.shift || 0);
         if (sec > ss.lastOut) ss.lastOut = sec;
