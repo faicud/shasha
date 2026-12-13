@@ -1,0 +1,1 @@
+import{a as e}from"./core-i2nlg-DM5xrsj5.js";async function t(t,n){await e(`plugin:opener|open_url`,{url:t,with:n})}export{t as openUrl};

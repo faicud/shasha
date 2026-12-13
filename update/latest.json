@@ -1,11 +1,11 @@
 {
-  "version": "0.4.43",
-  "notes": "تحسين التشغيل لما السيرفر يوقف شوي، وإصلاحات",
-  "pub_date": "2026-12-13T21:15:56Z",
+  "version": "0.4.44",
+  "notes": "جديد: نزّل الفيلم أو الحلقة داخل البرنامج وشغّلها من جهازك (صفحة التنزيلات)",
+  "pub_date": "2026-12-13T23:54:01Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVNZM2VtWlhWSTZWR3MzaTB2VDlmWEdCNGJiM3ZQOUZ5TmRUaDYwSi9oNVJHK3VSU3VjMWQvMStoakdaNTZVUW90TU1xWHNwQ1ZEcnpNdmJRSkg1RVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTk2NTA5CWZpbGU6U2hhc2hhXzAuNC40M194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQzCnJXVFhiT2Q3aDdIR3NwZEM4WHVvUjEwMEVPL1U3azdyNVhKSk1kYzJwbmRUQnJRdTFJUFZubEU5YTFCWDAzUmVMRzZRclJESlJGUk5raU84bElaNUFRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.43_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWWFoWlA4WUJCU3JZeWdmeVpqWmZzZmtDZjhLNEREdDR0djhnc1NtSjBxZW90YlQ0aElyQ24xbWZBaDFucC90VWZJcXkzNzBDUHpqaGVXOXBxQkVwSFFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjA2MDEwCWZpbGU6U2hhc2hhXzAuNC40NF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQ0ClFwa0tJeVBpY3hETHFYOXZicVQxdkw0MHhvT3cvdzNBYlFsb3BDWFA5bVpHUVA4dXFEUzY4VEJMazdlSGdLRUhSWjNxbFRWaDljcHk5ZS9yUkJsY0FnPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.44_x64-setup.exe"
     }
   }
 }

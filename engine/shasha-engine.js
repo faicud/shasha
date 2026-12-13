@@ -233,6 +233,26 @@ Source.prototype.relink = async function (st) {
   }
 };
 
+/* ───── ملف منزّل في الجهاز (التنزيلات): نقرا من الملف نفسه بدل النت ───── */
+function BlobSource(blob) {
+  Source.call(this, "blob:", blob.size, null, false);
+  this.blob = blob;
+}
+BlobSource.prototype = Object.create(Source.prototype);
+BlobSource.prototype.constructor = BlobSource;
+BlobSource.prototype.read = async function (pos, want) {
+  if (this.closed) throw new Error("closed");
+  if (pos >= this.size) throw new Error("eof");
+  var n = Math.min(this.size - pos, Math.max(want, 1024 * 1024));
+  var t0 = Date.now();
+  var buf = new Uint8Array(await this.blob.slice(pos, pos + n).arrayBuffer());
+  // نحسبه "نت" سريع: عشان التشغيل ما يحسب إن النت بطيء ويوقف السماع قدّام
+  netBusy += Math.max(1, Date.now() - t0);
+  netBusyBytes += n;
+  netBytes += n;
+  return buf;
+};
+
 /** يشيل n بايت من أول اللي نزل (ويرجعها لو keep) */
 Source.prototype.takeFrom = function (st, n, keep) {
   var out = keep && st.chunks.length && st.chunks[0].length >= n ? null : keep ? new Uint8Array(n) : null;
@@ -752,8 +772,12 @@ async function openFile(msg) {
     if (src.first && String.fromCharCode.apply(null, Array.prototype.slice.call(src.first, 0, 7)) === "#EXTM3U") throw new Error("hls");
     if (!src.first && src.err) throw src.err;
   } else {
-    await pcLoad(msg.cacheKey, msg.size);
-    src = new Source(msg.url, msg.size, msg.headers, true);
+    if (msg.file) {
+      src = new BlobSource(msg.file);
+    } else {
+      await pcLoad(msg.cacheKey, msg.size);
+      src = new Source(msg.url, msg.size, msg.headers, true);
+    }
     // الرابط الأصلي من الإضافة (لو السيرفر وقف نطلب منه رابط جديد)
     src.origin = msg.origin && msg.origin !== msg.url ? msg.origin : null;
     aheadMB = msg.aheadMB || 0;
@@ -1097,7 +1121,7 @@ async function scanStep(ss) {
   if (session && !netRoomy()) return false;
   try {
     if (!sc.fmt) {
-      sc.src = new Source(src.url, src.size, src.headers);
+      sc.src = src.blob ? new BlobSource(src.blob) : new Source(src.url, src.size, src.headers);
       sc.src.timeout = 8000;
       sc.src.retries = 1;
       scanSrc = sc.src;
