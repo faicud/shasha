@@ -1,11 +1,11 @@
 {
-  "version": "0.4.42",
-  "notes": "المقترح يعرف المصادر الجاهزة في حسابك من AIOStreams مباشرة، ويعلّمها للآيفون والآيباد",
-  "pub_date": "2026-12-13T01:37:27Z",
+  "version": "0.4.43",
+  "notes": "تحسين التشغيل لما السيرفر يوقف شوي، وإصلاحات",
+  "pub_date": "2026-12-13T21:15:56Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVd0SndVYjhzWklGVzNDSFZGSUpCNHNWY0Rld3MwTlJSS3Z2TytPMlFEMXQvYTN4amk2N1o2SzlabkoyUWV4ckFFbW9tUlVvNklHdWxRMk9ycFBaZWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTI1NzM3CWZpbGU6U2hhc2hhXzAuNC40Ml94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQyCmdKUm9FNUVhRHFrbUFVME5oZnFic1MyOVJ6VnVMbkxTRWppTHR3eGFsTDZpTloxaVplaUQ1OW5OVmFVL0l6Qk0xaURObTRUNVJkSkdaMWZPaGk4V0N3PT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.42_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVNZM2VtWlhWSTZWR3MzaTB2VDlmWEdCNGJiM3ZQOUZ5TmRUaDYwSi9oNVJHK3VSU3VjMWQvMStoakdaNTZVUW90TU1xWHNwQ1ZEcnpNdmJRSkg1RVFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTk2NTA5CWZpbGU6U2hhc2hhXzAuNC40M194NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQzCnJXVFhiT2Q3aDdIR3NwZEM4WHVvUjEwMEVPL1U3azdyNVhKSk1kYzJwbmRUQnJRdTFJUFZubEU5YTFCWDAzUmVMRzZRclJESlJGUk5raU84bElaNUFRPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.43_x64-setup.exe"
     }
   }
 }
