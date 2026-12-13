@@ -42,11 +42,11 @@
     <meta property="og:url" content="https://faicud.github.io/shasha/" />
     <meta property="og:image" content="https://faicud.github.io/shasha/icon-512.png" />
     <meta property="og:locale" content="ar_SA" />
-    <script type="module" crossorigin src="/shasha/assets/index-BJ4aX2n1.js"></script>
-    <link rel="modulepreload" crossorigin href="/shasha/assets/rolldown-runtime-XKyaHtl9.js">
-    <link rel="modulepreload" crossorigin href="/shasha/assets/core-B0_QsQPZ.js">
-    <link rel="modulepreload" crossorigin href="/shasha/assets/tv-Bi4muQ1D.js">
-    <link rel="modulepreload" crossorigin href="/shasha/assets/event-KW6Wb7dy.js">
+    <script type="module" crossorigin src="/shasha/assets/index-cnl6q-BW1D-TBf.js"></script>
+    <link rel="modulepreload" crossorigin href="/shasha/assets/rolldown-runtime-cnl6q-XKyaHtl9.js">
+    <link rel="modulepreload" crossorigin href="/shasha/assets/core-cnl6q-mzeDnbbi.js">
+    <link rel="modulepreload" crossorigin href="/shasha/assets/tv-cnl6q-C3dol3eX.js">
+    <link rel="modulepreload" crossorigin href="/shasha/assets/event-cnl6q-DNrVTXAG.js">
     <link rel="stylesheet" crossorigin href="/shasha/assets/index-DNJL9_ck.css">
   </head>
   <body>
@@ -73,8 +73,35 @@
           } catch (e) {
             return false;
           }
-          setTimeout(function () { location.reload(); }, 300);
+          // Safari يرجع لنسخته الخربانة حتى مع reload (السيرفر يقول "ما تغيّر"): ننزّل ملفات التطبيق من الموقع من جديد
+          // (cache: reload يكتب فوق اللي عنده) وبعدين نعيد التحميل
+          heal(function () { location.reload(); });
           return true;
+        }
+        function heal(done) {
+          var called = false;
+          function finish() {
+            if (called) return;
+            called = true;
+            done();
+          }
+          var urls = [];
+          var i;
+          var els = document.querySelectorAll("link[rel=modulepreload],script[type=module][src]");
+          for (i = 0; i < els.length; i++) urls.push(els[i].href || els[i].src);
+          try {
+            var ents = performance.getEntriesByType("resource");
+            for (i = 0; i < ents.length; i++) if (/\/assets\/[^?#]+\.js/.test(ents[i].name) && urls.indexOf(ents[i].name) < 0) urls.push(ents[i].name);
+          } catch (e) {}
+          if (!window.fetch || !urls.length) return setTimeout(finish, 300);
+          var left = urls.length;
+          setTimeout(finish, 8000);
+          for (i = 0; i < urls.length; i++) {
+            fetch(urls[i], { cache: "reload" })
+              .then(function (r) { return r.arrayBuffer(); })
+              ["catch"](function () {})
+              .then(function () { if (--left <= 0) finish(); });
+          }
         }
         window.addEventListener("error", function (e) {
           if (!document.getElementById("root").childElementCount && retry(e.message)) return;

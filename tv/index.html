@@ -44,8 +44,35 @@
           } catch (e) {
             return false;
           }
-          setTimeout(function () { location.reload(); }, 300);
+          // Safari يرجع لنسخته الخربانة حتى مع reload (السيرفر يقول "ما تغيّر"): ننزّل ملفات التطبيق من الموقع من جديد
+          // (cache: reload يكتب فوق اللي عنده) وبعدين نعيد التحميل
+          heal(function () { location.reload(); });
           return true;
+        }
+        function heal(done) {
+          var called = false;
+          function finish() {
+            if (called) return;
+            called = true;
+            done();
+          }
+          var urls = [];
+          var i;
+          var els = document.querySelectorAll("link[rel=modulepreload],script[type=module][src]");
+          for (i = 0; i < els.length; i++) urls.push(els[i].href || els[i].src);
+          try {
+            var ents = performance.getEntriesByType("resource");
+            for (i = 0; i < ents.length; i++) if (/\/assets\/[^?#]+\.js/.test(ents[i].name) && urls.indexOf(ents[i].name) < 0) urls.push(ents[i].name);
+          } catch (e) {}
+          if (!window.fetch || !urls.length) return setTimeout(finish, 300);
+          var left = urls.length;
+          setTimeout(finish, 8000);
+          for (i = 0; i < urls.length; i++) {
+            fetch(urls[i], { cache: "reload" })
+              .then(function (r) { return r.arrayBuffer(); })
+              ["catch"](function () {})
+              .then(function () { if (--left <= 0) finish(); });
+          }
         }
         window.addEventListener("error", function (e) {
           if (!document.getElementById("root").childElementCount && retry(e.message)) return;
