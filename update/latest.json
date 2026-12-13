@@ -1,11 +1,11 @@
 {
-  "version": "0.4.39",
-  "notes": "قائمة الترجمة تقول أي إضافة ترجمة ما ردّت وفيها جرّب مرة ثانية، وتحسينات التشغيل",
-  "pub_date": "2026-12-12T21:51:04Z",
+  "version": "0.4.40",
+  "notes": "زر \"نسخ تقرير التعليق\" في المشغّل بعد أي تعليق، وتحسينات التشغيل",
+  "pub_date": "2026-12-13T01:13:13Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVE1OUFBZ1FTM1JLQXpQM1JybVFFa0VrOEJONnpmcENUdTM0MG1PeW1SbTRzQUtPNmFSVzNvdklkNGpwV2NIdTJ6WkIzeGxZc3Ewa2NsdFZwYWR2cXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTEyMTk0CWZpbGU6U2hhc2hhXzAuNC4zOV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjM5ClUvdFF2NlA5SldKc0tIb2FYOStJaTUxc3V1OTF4R1d2Z0U5aVkzbTZKMFlZY3lkb2hlYUx6anZNTVUwZXYrWHBzbTZMTXVhK3VIMlhnSDdic2VieUJRPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.39_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVlVdWpZckdBTmpKeFRyOU9ESXJVWTluTVpTN212U3IxdzR2ZWQxOUhTVTNQWVJVR1FNZ1lLWlhMSE02MlNBblN5YzZtQlFrWGo1SHN5dlM1czN2UEE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTI0MzMyCWZpbGU6U2hhc2hhXzAuNC40MF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQwClpsYyt6bk00STFneGtqQXVycmI1RVlTMFB4enRTeFZTQXdFYXhMa3pmNnFCbUZiaVZLOXVoTUcrRkt1YjNBWG42SDVVOFZ6cHJUNWVUZUR3NS9Ya0FBPT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.40_x64-setup.exe"
     }
   }
 }
