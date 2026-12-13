@@ -30,12 +30,35 @@
         function add(m) {
           if (errs.length < 4) errs.push(String(m).slice(0, 200));
         }
+        // ملفات التطبيق جت من نسختين مختلفتين (Safari خلط الكاش وقت التحديث، مثل "Importing binding name 'u' is not found"):
+        // نعيد التحميل مرة وحدة بنفسنا (reload يتأكد من كل ملف عند الموقع) بدل ما نطلع صفحة الخطأ
+        function stale(m) {
+          return /Importing binding|does not provide an export|module script|dynamically imported|Unable to preload|Importing a module/i.test(String(m));
+        }
+        function retry(m) {
+          if (!stale(m)) return false;
+          try {
+            var last = Number(sessionStorage.getItem("shasha:bootretry") || 0);
+            if (Date.now() - last < 120000) return false;
+            sessionStorage.setItem("shasha:bootretry", String(Date.now()));
+          } catch (e) {
+            return false;
+          }
+          setTimeout(function () { location.reload(); }, 300);
+          return true;
+        }
         window.addEventListener("error", function (e) {
+          if (!document.getElementById("root").childElementCount && retry(e.message)) return;
           add((e.message || "error") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
         });
         window.addEventListener("unhandledrejection", function (e) {
           var r = e.reason;
+          if (!document.getElementById("root").childElementCount && retry((r && r.message) || r)) return;
           add("promise: " + ((r && r.message) || r));
+        });
+        // جزء من التطبيق (صفحة) ما نزل لأن الموقع تحدّث وهو مفتوح: نعيد التحميل مرة
+        window.addEventListener("vite:preloadError", function (e) {
+          if (retry("Unable to preload " + ((e.payload && e.payload.message) || ""))) e.preventDefault();
         });
         // بعض متصفحات التلفزيون (WebView) تقفل التخزين، فنعطي التطبيق تخزين مؤقت بالذاكرة بدل ما يطيح
         var ok = false;
