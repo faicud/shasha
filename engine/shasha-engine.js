@@ -100,15 +100,16 @@ Source.prototype.drop = function () {
  * الحين: نفس الطلبات المحدودة باتصال واحد، بس أول ما تخلص وحدة نطلب اللي بعدها على طول، ونحتفظ قدّام
  * لين حد معيّن (الجوال ١٦MB) وبعدها نوقف لين المحرك يقرا. */
 Source.prototype.aheadLimit = function () {
-  return (lowMemory ? 16 : 48) * 1024 * 1024;
+  // الآيباد ذاكرته أكبر: ٩٦MB قدّام (~٥٠ ثانية من 4K) عشان يعدّي وقفات السيرفر بدون ما يعلّق
+  return (aheadMB || (lowMemory ? 16 : 48)) * 1024 * 1024;
 };
 
 function raceTimeout(p, ms) {
   var timer;
-  return Promise.race([
-    p.then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; }),
-    new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, ms); }),
-  ]);
+  var w = p.then(function (v) { clearTimeout(timer); return v; }, function (e) { clearTimeout(timer); throw e; });
+  // لو خسر السباق وبعدين انقطع (قطعنا الطلب): لا يطلع خطأ "ما أحد مسكه"
+  w.catch(function () {});
+  return Promise.race([w, new Promise(function (_r, rej) { timer = setTimeout(function () { rej(new Error("timeout")); }, ms); })]);
 }
 
 Source.prototype.stream = function (pos) {
@@ -135,30 +136,38 @@ Source.prototype.pump = async function (st) {
   var self_ = this;
   var full = function () { return !st.dead && st.queued >= self_.aheadLimit(); };
   var room = function () { return new Promise(function (r) { st.drains.push(r); }); };
-  try {
-    while (!st.dead && !this.closed) {
-      if (this.size > 0 && st.end >= this.size) break;
-      while (full()) await room();
-      if (st.dead) break;
-      var start = st.end;
+  // تقرير فيصل (آيباد، 4K من aiostreams.stremio.ru): السيرفر يوقف يرسل ٣٠-٤٥ ثانية أحيانًا. كنا ننتظر ٢٠ ثانية
+  // وبعدين نرمي كل اللي تحمّل قدّام ونبدأ من مكان المحرك. الحين: ٨ ثواني بدون شي = نقطع ونطلب من نفس المكان
+  // (اللي تحمّل يبقى)، ولو تكرر مرتين نطلب رابط جديد من الإضافة (سيرفر ديبرد ثاني غالبًا)، ونستسلم بعد ٦
+  var STALL = 8000;
+  var fails = 0;
+  for (;;) {
+    if (st.dead || this.closed) break;
+    if (this.size > 0 && st.end >= this.size) break;
+    while (full()) await room();
+    if (st.dead) break;
+    var start = st.end;
+    var got = 0;
+    var whole = false;
+    try {
+      if (fails >= 2 && this.origin) await this.relink(st);
       var stop = this.size > 0 ? Math.min(this.size - 1, start + span - 1) : -1;
       var headers = { Range: "bytes=" + start + "-" + (stop >= 0 ? stop : "") };
       if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
       st.ctrl = new AbortController();
       netReqs++;
-      var res = await raceTimeout(fetch(this.url, { headers: headers, signal: st.ctrl.signal, cache: "no-store" }), this.timeout);
+      var res = await raceTimeout(fetch(this.url, { headers: headers, signal: st.ctrl.signal, cache: "no-store" }), fails ? STALL + 4000 : this.timeout);
       if (res.status !== 206 && !(res.status === 200 && start === 0)) throw new Error("HTTP " + res.status);
       if (!res.body) throw new Error("no body");
-      var whole = res.status === 200;
+      whole = res.status === 200;
       var reader = res.body.getReader();
-      var got = 0;
       try {
         for (;;) {
           // قدّام كفاية: نوقف نقرا (Safari يكمل يحمّل الطلب نفسه بس، وحجمه محدود)
           while (full()) await room();
           if (st.dead) break;
           var w0 = Date.now();
-          var r = await raceTimeout(reader.read(), this.timeout);
+          var r = await raceTimeout(reader.read(), STALL);
           if (r.done || st.dead) break;
           var data = r.value;
           // سرعة النت الحقيقية: بس الوقت اللي ننتظر فيه النت (مو وقت ما وقفنا لأننا قدّام كفاية)
@@ -169,20 +178,59 @@ Source.prototype.pump = async function (st) {
           st.end += data.length;
           got += data.length;
           netBytes += data.length;
+          fails = 0;
           st.wake();
         }
       } finally {
-        try { reader.cancel(); } catch (e) { /* ignore */ }
+        try { reader.cancel().catch(function () {}); } catch (e) { /* ignore */ }
+        try { st.ctrl.abort(); } catch (e) { /* ignore */ }
       }
       if (whole || st.dead) break;
-      // السيرفر قفل الطلب بدون ما يرسل شي: خطأ (القراءة تعيد المحاولة)
+      // السيرفر قفل الطلب بدون ما يرسل شي
       if (!got) throw new Error("empty range");
+    } catch (e) {
+      try { if (st.ctrl) st.ctrl.abort(); } catch (e2) { /* ignore */ }
+      if (st.dead) break;
+      // HTTP 4xx (الرابط انتهى/مرفوض): نجرب رابط جديد على طول
+      var msgE = String((e && e.message) || e);
+      if (/^HTTP 4/.test(msgE)) fails = Math.max(fails, 2);
+      fails++;
+      netStalls++;
+      log("pump stall", fails, msgE, st.end);
+      if (fails > 6) {
+        st.err = e;
+        break;
+      }
+      // حمّلنا شي من هالطلب قبل ما يوقف: نكمل على طول من وين وقفنا
+      if (!got) await sleep(Math.min(1500, 300 * fails));
     }
-  } catch (e) {
-    if (!st.dead) st.err = e;
   }
   st.done = true;
   st.wake();
+};
+
+/** رابط جديد من الإضافة (AIOStreams/الديبرد يعطي سيرفر ثاني غالبًا): نفس الملف (نفس الحجم) بس */
+Source.prototype.relink = async function (st) {
+  var ctrl = new AbortController();
+  try {
+    var headers = { Range: "bytes=0-0" };
+    if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
+    var res = await raceTimeout(fetch(this.origin, { headers: headers, signal: ctrl.signal, cache: "no-store" }), 12000);
+    var total = 0;
+    var cr = res.headers.get("content-range");
+    if (cr && /\/(\d+)$/.test(cr)) total = Number(/\/(\d+)$/.exec(cr)[1]);
+    if (!total && res.status === 200) total = Number(res.headers.get("content-length")) || 0;
+    try { if (res.body) res.body.cancel().catch(function () {}); } catch (e) { /* ignore */ }
+    if (res.ok && res.url && (!this.size || !total || total === this.size)) {
+      if (res.url !== this.url) netRelinks++;
+      log("relink", res.url !== this.url, st.end);
+      this.url = res.url;
+    }
+  } catch (e) {
+    log("relink failed", String((e && e.message) || e));
+  } finally {
+    try { ctrl.abort(); } catch (e) { /* ignore */ }
+  }
 };
 
 /** يشيل n بايت من أول اللي نزل (ويرجعها لو keep) */
@@ -222,7 +270,8 @@ Source.prototype.readStream = async function (pos, want) {
     if (st.pos < pos) this.takeFrom(st, Math.min(pos - st.pos, st.queued), false);
     if (st.pos === pos && (st.queued >= target || (st.done && st.queued > 0))) break;
     if (st.done) throw st.err || new Error("eof");
-    await raceTimeout(new Promise(function (r) { st.waiters.push(r); }), this.timeout);
+    // التنزيل نفسه يعيد الاتصال ويطلب رابط جديد لحاله (pump)، فما نستعجل: لو قطعنا هنا نرمي كل اللي تحمّل قدّام
+    await raceTimeout(new Promise(function (r) { st.waiters.push(r); }), 90000);
   }
   var out = this.takeFrom(st, Math.min(target, st.queued), true);
   this.remember(pos, out);
@@ -293,6 +342,9 @@ Source.prototype.remember = function (pos, data) {
 /** كم وصلنا من النت (يطلع للمستخدم وقت التحميل عشان نعرف وين التأخير) */
 var netBytes = 0;
 var netReqs = 0;
+var aheadMB = 0; // من open (الآيباد أكبر)
+var netStalls = 0; // كم مرة وقف السيرفر وعدنا الاتصال
+var netRelinks = 0; // كم مرة أخذنا رابط جديد من الإضافة
 var netBusy = 0; // ملّي ثانية انتظرنا فيها النت (ملف التشغيل)
 var netBusyBytes = 0;
 var netRate = 0; // بايت/ث (متوسط متحرك)
@@ -702,6 +754,9 @@ async function openFile(msg) {
   } else {
     await pcLoad(msg.cacheKey, msg.size);
     src = new Source(msg.url, msg.size, msg.headers, true);
+    // الرابط الأصلي من الإضافة (لو السيرفر وقف نطلب منه رابط جديد)
+    src.origin = msg.origin && msg.origin !== msg.url ? msg.origin : null;
+    aheadMB = msg.aheadMB || 0;
   }
   try { lib.unlink_sync("in"); } catch (e) { /* ignore */ }
   await lib.mkblockreaderdev("in", live ? LIVE_SIZE : msg.size);
@@ -1663,6 +1718,7 @@ self.onmessage = function (ev) {
 
 // وين وصلنا: كل ثانية نرسل كم وصل من النت وكم طلب (للحالة تحت دائرة التحميل)
 var lastNet = -1;
+var lastStalls = 0;
 setInterval(function () {
   // كل ثانية: لو انتظرنا النت وقت كافي نحدّث السرعة (أوزان: الجديد ربع)
   if (netBusy >= 400) {
@@ -1671,10 +1727,11 @@ setInterval(function () {
     netBusy = 0;
     netBusyBytes = 0;
   }
-  if (netBytes === lastNet) return;
+  if (netBytes === lastNet && netStalls === lastStalls) return;
   lastNet = netBytes;
+  lastStalls = netStalls;
   var need = media && media.duration > 0 && src && src.size > 0 ? src.size / media.duration : 0;
-  try { post({ t: "net", bytes: netBytes, reqs: netReqs, rate: Math.round(netRate), need: Math.round(need) }); } catch (e) {}
+  try { post({ t: "net", bytes: netBytes, reqs: netReqs, rate: Math.round(netRate), need: Math.round(need), stalls: netStalls, relinks: netRelinks }); } catch (e) {}
 }, 1000);
 
 // الجوال: نرسل حجم ذاكرة المحرك كل ٥ ثواني (يظهر في تقرير الانقطاع لو التطبيق انقفل)
