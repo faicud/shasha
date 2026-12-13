@@ -1,11 +1,11 @@
 {
-  "version": "0.4.41",
-  "notes": "تحت المصادر يقول ليش ما فيه مقترح، وزر نسخ تقرير التعليق",
-  "pub_date": "2026-12-13T01:25:16Z",
+  "version": "0.4.42",
+  "notes": "المقترح يعرف المصادر الجاهزة في حسابك من AIOStreams مباشرة، ويعلّمها للآيفون والآيباد",
+  "pub_date": "2026-12-13T01:37:27Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVZkVUJuNWgxQWxub1M5NGgxTk51bFZSL2lCSGx4NmNZOG9oK0k5c2dPT1FJcUNyZjNST2FFNTJRdTFmN1FZbDZNMjVFWmJicjQwSDgrY2YzaDRGcmc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTI0OTg1CWZpbGU6U2hhc2hhXzAuNC40MV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQxCjFFRmhzLzE0Q1hhMDd0S00yK2dKdDl4V01QY1ZFdjVaeUNYN1JvWnN0b3FzMGtsc2VRKzdSRVptbDNVemRUSnJncXB6VmpjSWJOamkxVnRkRC9jU0RnPT0K",
-      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.41_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTWmFLS3NhVllDWVd0SndVYjhzWklGVzNDSFZGSUpCNHNWY0Rld3MwTlJSS3Z2TytPMlFEMXQvYTN4amk2N1o2SzlabkoyUWV4ckFFbW9tUlVvNklHdWxRMk9ycFBaZWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTI1NzM3CWZpbGU6U2hhc2hhXzAuNC40Ml94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjQyCmdKUm9FNUVhRHFrbUFVME5oZnFic1MyOVJ6VnVMbkxTRWppTHR3eGFsTDZpTloxaVplaUQ1OW5OVmFVL0l6Qk0xaURObTRUNVJkSkdaMWZPaGk4V0N3PT0K",
+      "url": "https://faicud.github.io/shasha/update/Shasha_0.4.42_x64-setup.exe"
     }
   }
 }
