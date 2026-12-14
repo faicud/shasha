@@ -100,9 +100,123 @@ Source.prototype.drop = function () {
  * الحين: نفس الطلبات المحدودة باتصال واحد، بس أول ما تخلص وحدة نطلب اللي بعدها على طول، ونحتفظ قدّام
  * لين حد معيّن (الجوال ١٦MB) وبعدها نوقف لين المحرك يقرا. */
 Source.prototype.aheadLimit = function () {
+  // التخزين قدّام في الجهاز (disk): دقايق كاملة (٧ دقايق من الملف، بين ٢٥٦MB و١٫٥GB) بدل الثواني
+  if (this.st && this.st.disk && disk && disk.ok) {
+    var need = media && media.duration > 0 && this.size > 0 ? this.size / media.duration : 2e6;
+    return Math.min(disk.max || 1536 * MB, Math.max(256 * MB, need * 420));
+  }
   // الآيباد ذاكرته أكبر: ٩٦MB قدّام (~٥٠ ثانية من 4K) عشان يعدّي وقفات السيرفر بدون ما يعلّق
-  return (aheadMB || (lowMemory ? 16 : 48)) * 1024 * 1024;
+  return (aheadMB || (lowMemory ? 16 : 48)) * MB;
 };
+
+/* ───── التخزين قدّام في الجهاز (تقرير الآيفون 0.4.47: ملف يحتاج ٣٫٢ ميقا/ث والسيرفر يعطي ٣٫٤) ─────
+ * اللي ينزل من النت قدّام كان كله في الذاكرة (١٦–٩٦MB = ثواني)، فأي هبوط أو وقفة من السيرفر = تعليق.
+ * الحين: أول جزء في الذاكرة (MEM)، والباقي يروح لملف في تخزين الموقع الخاص (OPFS) لين دقايق قدّام.
+ * الترتيب: الذاكرة قبل الملف دايم؛ لو الملف فيه شي، كل اللي يوصل ينكتب بعده، والقراءة تسحب منه للذاكرة.
+ * ملف واحد للمحرك (اتصال واحد)، ينمسح مع كل اتصال جديد (تقديم) ولما يتسكّر التشغيل. */
+var MB = 1024 * 1024;
+var disk = null; // {h, name, dir, ok}
+var diskMem = function () { return (lowMemory ? 16 : 32) * MB; };
+
+async function diskOpen() {
+  if (disk) return disk;
+  try {
+    if (!self.navigator || !navigator.storage || !navigator.storage.getDirectory) return null;
+    var root = await navigator.storage.getDirectory();
+    var dir = await root.getDirectoryHandle("stream-cache", { create: true });
+    // ملفات قديمة من تشغيل انقفل فجأة (اللي مفتوح في صفحة ثانية ما ينمسح، عادي)
+    try {
+      var old = [];
+      for await (var key of dir.keys()) old.push(key);
+      for (var i = 0; i < old.length; i++) await dir.removeEntry(old[i]).catch(function () {});
+    } catch (e) { /* ignore */ }
+    var name = "ahead-" + Date.now().toString(36) + ".bin";
+    var fh = await dir.getFileHandle(name, { create: true });
+    if (typeof fh.createSyncAccessHandle !== "function") return null;
+    var h = await fh.createSyncAccessHandle();
+    // ما ناخذ أكثر من نص المساحة الفاضية المسموحة للموقع
+    var max = 1536 * MB;
+    try {
+      var est = await navigator.storage.estimate();
+      if (est && est.quota) max = Math.min(max, Math.max(0, (est.quota - (est.usage || 0)) * 0.5));
+    } catch (e) { /* ignore */ }
+    if (max < 64 * MB) {
+      try { h.close(); } catch (e) { /* ignore */ }
+      dir.removeEntry(name).catch(function () {});
+      log("disk off: no space");
+      return null;
+    }
+    disk = { h: h, name: name, dir: dir, ok: true, max: max };
+    log("disk on");
+    return disk;
+  } catch (e) {
+    log("disk off", String((e && e.message) || e));
+    return null;
+  }
+}
+
+function diskClose() {
+  var d = disk;
+  disk = null;
+  if (!d) return;
+  try { d.h.close(); } catch (e) { /* ignore */ }
+  d.dir.removeEntry(d.name).catch(function () {});
+}
+
+/** اللي وصل من النت: للذاكرة، أو لملف الجهاز لو الذاكرة امتلت (أو الملف فيه شي قبله) */
+function stPush(st, data) {
+  var d = st.disk;
+  if (d && disk && disk.ok && (d.wpos > d.rpos || st.memQ + data.length > diskMem())) {
+    try {
+      var n = disk.h.write(data, { at: d.wpos });
+      if (n !== data.length) throw new Error("short write");
+      d.wpos += data.length;
+      st.queued += data.length;
+      st.end += data.length;
+      return;
+    } catch (e) {
+      // المساحة خلصت أو أي مشكلة: نرجّع اللي في الملف للذاكرة ونكمّل بالذاكرة بس
+      log("disk write failed", String((e && e.message) || e));
+      diskRefill(st, Infinity);
+      st.disk = null;
+      disk.ok = false;
+    }
+  }
+  st.chunks.push(data);
+  st.memQ += data.length;
+  st.queued += data.length;
+  st.end += data.length;
+}
+
+/** يسحب من ملف الجهاز للذاكرة لين يصير فيها need بايت (أو يخلص الملف) */
+function diskRefill(st, need) {
+  var d = st.disk;
+  if (!d || !disk || d.rpos >= d.wpos) return;
+  while (st.memQ < need && d.rpos < d.wpos) {
+    var n = Math.min(d.wpos - d.rpos, need === Infinity ? d.wpos - d.rpos : Math.max(need - st.memQ, 4 * MB));
+    var buf = new Uint8Array(n);
+    var got = 0;
+    try {
+      got = disk.h.read(buf, { at: d.rpos });
+    } catch (e) {
+      got = 0;
+    }
+    if (!got) {
+      // ما نقدر نقرا اللي كتبناه: نرمي التخزين (الاتصال يرجع من مكان القراءة)
+      log("disk read failed");
+      st.dead = true;
+      st.wake();
+      return;
+    }
+    st.chunks.push(got === n ? buf : buf.subarray(0, got));
+    st.memQ += got;
+    d.rpos += got;
+  }
+  if (d.rpos >= d.wpos) {
+    d.rpos = d.wpos = 0;
+    try { disk.h.truncate(0); } catch (e) { /* ignore */ }
+  }
+}
 
 function raceTimeout(p, ms) {
   var timer;
@@ -114,7 +228,11 @@ function raceTimeout(p, ms) {
 
 Source.prototype.stream = function (pos) {
   this.drop();
-  var st = { pos: pos, end: pos, chunks: [], queued: 0, done: false, err: null, dead: false, ctrl: null, waiters: [], drains: [] };
+  var st = { pos: pos, end: pos, chunks: [], queued: 0, memQ: 0, disk: null, done: false, err: null, dead: false, ctrl: null, waiters: [], drains: [] };
+  if (disk && disk.ok) {
+    st.disk = { rpos: 0, wpos: 0 };
+    try { disk.h.truncate(0); } catch (e) { /* ignore */ }
+  }
   st.wake = function () {
     var w = st.waiters;
     st.waiters = [];
@@ -141,6 +259,7 @@ Source.prototype.pump = async function (st) {
   // (اللي تحمّل يبقى)، ولو تكرر مرتين نطلب رابط جديد من الإضافة (سيرفر ديبرد ثاني غالبًا)، ونستسلم بعد ٦
   var STALL = 8000;
   var fails = 0;
+  var lastGot = -1;
   for (;;) {
     if (st.dead || this.closed) break;
     if (this.size > 0 && st.end >= this.size) break;
@@ -150,7 +269,8 @@ Source.prototype.pump = async function (st) {
     var got = 0;
     var whole = false;
     try {
-      if (fails >= 2 && this.origin) await this.relink(st);
+      // فشلتين، أو طلب ما جاب ولا بايت: رابط جديد من الإضافة (الرابط القديم غالبًا مات)
+      if ((fails >= 2 || (fails >= 1 && lastGot === 0)) && this.origin) await this.relink(st);
       var stop = this.size > 0 ? Math.min(this.size - 1, start + span - 1) : -1;
       var headers = { Range: "bytes=" + start + "-" + (stop >= 0 ? stop : "") };
       if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
@@ -173,9 +293,7 @@ Source.prototype.pump = async function (st) {
           // سرعة النت الحقيقية: بس الوقت اللي ننتظر فيه النت (مو وقت ما وقفنا لأننا قدّام كفاية)
           netBusy += Date.now() - w0;
           netBusyBytes += data.length;
-          st.chunks.push(data);
-          st.queued += data.length;
-          st.end += data.length;
+          stPush(st, data);
           got += data.length;
           netBytes += data.length;
           fails = 0;
@@ -189,6 +307,7 @@ Source.prototype.pump = async function (st) {
       // السيرفر قفل الطلب بدون ما يرسل شي
       if (!got) throw new Error("empty range");
     } catch (e) {
+      lastGot = got;
       try { if (st.ctrl) st.ctrl.abort(); } catch (e2) { /* ignore */ }
       if (st.dead) break;
       // HTTP 4xx (الرابط انتهى/مرفوض): نجرب رابط جديد على طول
@@ -256,6 +375,7 @@ BlobSource.prototype.read = async function (pos, want) {
 
 /** يشيل n بايت من أول اللي نزل (ويرجعها لو keep) */
 Source.prototype.takeFrom = function (st, n, keep) {
+  if (keep) diskRefill(st, n);
   var out = keep && st.chunks.length && st.chunks[0].length >= n ? null : keep ? new Uint8Array(n) : null;
   var o = 0;
   while (o < n && st.chunks.length) {
@@ -268,6 +388,18 @@ Source.prototype.takeFrom = function (st, n, keep) {
     if (m === c.length) st.chunks.shift();
     else st.chunks[0] = c.subarray(m);
     o += m;
+    st.memQ -= m;
+  }
+  // تقديم لقدّام داخل اللي نزل في الجهاز: نتخطاه بدون ما نقراه
+  var d = st.disk;
+  if (!keep && o < n && d && d.wpos > d.rpos) {
+    var skip = Math.min(n - o, d.wpos - d.rpos);
+    d.rpos += skip;
+    o += skip;
+    if (d.rpos >= d.wpos) {
+      d.rpos = d.wpos = 0;
+      try { if (disk) disk.h.truncate(0); } catch (e) { /* ignore */ }
+    }
   }
   st.pos += o;
   st.queued -= o;
@@ -278,7 +410,23 @@ Source.prototype.takeFrom = function (st, n, keep) {
 Source.prototype.readStream = async function (pos, want) {
   var st = this.st;
   // الطلب الحالي ينفع لو المكان داخل اللي نزل أو بعده بشوي
-  if (!st || st.dead || pos < st.pos || pos - st.end > 3 * 1024 * 1024) {
+  // (لو قدّام داخل اللي نزل، حتى لو بعيد، نتخطى له بدون اتصال جديد)
+  var far = !st || st.dead || pos < st.pos || pos - st.end > 3 * 1024 * 1024;
+  // قراءة بعيدة والتنزيل قدّام فيه كثير: غالبًا المكتبة تقرا الفهرس (مثلًا آخر ملف mkv وقت التقديم)، فنجيبها
+  // بطلب صغير لحاله وما نرمي اللي نزل. لو كمّلت تقرا من هناك (تقديم حقيقي برا اللي نزل) نبدأ التنزيل من هناك
+  if (far && st && !st.dead && pos > st.end && st.queued > 8 * MB) {
+    var sd = this.side;
+    if (!sd || pos !== sd.next) sd = this.side = { next: pos, bytes: 0, count: 0 };
+    if (sd.bytes < 2 * MB && sd.count < 3) {
+      var got = await this.readSide(pos, want);
+      sd.next = pos + got.length;
+      sd.bytes += got.length;
+      sd.count++;
+      return got;
+    }
+  }
+  this.side = null;
+  if (far) {
     st = this.stream(pos);
     this.seq = 0;
   } else {
@@ -297,6 +445,27 @@ Source.prototype.readStream = async function (pos, want) {
   var out = this.takeFrom(st, Math.min(target, st.queued), true);
   this.remember(pos, out);
   return out;
+};
+
+/** طلب صغير لحاله (ما يمس التنزيل قدّام) */
+Source.prototype.readSide = async function (pos, want) {
+  var n = Math.min(this.size > 0 ? this.size - pos : Infinity, Math.max(want, 256 * 1024));
+  if (!(n > 0)) throw new Error("eof");
+  var headers = { Range: "bytes=" + pos + "-" + (pos + n - 1) };
+  if (this.headers) for (var k in this.headers) if (Object.prototype.hasOwnProperty.call(this.headers, k)) headers[k] = this.headers[k];
+  var ctrl = new AbortController();
+  netReqs++;
+  try {
+    var res = await raceTimeout(fetch(this.url, { headers: headers, signal: ctrl.signal, cache: "no-store" }), 15000);
+    if (res.status !== 206 && !(res.status === 200 && pos === 0)) throw new Error("HTTP " + res.status);
+    var buf = new Uint8Array(await raceTimeout(res.arrayBuffer(), 20000));
+    if (res.status === 200) buf = buf.subarray(0, n);
+    log("side read", pos, buf.length);
+    return buf;
+  } catch (e) {
+    try { ctrl.abort(); } catch (e2) { /* ignore */ }
+    throw e;
+  }
 };
 
 Source.prototype.open = function (pos) {
@@ -393,7 +562,9 @@ Source.prototype.read = async function (pos, want) {
       pcPut(pos, got);
       return got;
     } catch (e) {
-      this.drop();
+      // طلب صغير لحاله فشل: ما نرمي التنزيل قدّام
+      if (!this.side) this.drop();
+      else this.side = null;
       if (this.closed || ++attempt > this.retries) throw e;
       log("retry", pos, String(e));
       await sleep(400 * attempt);
@@ -777,6 +948,8 @@ async function openFile(msg) {
       src = new BlobSource(msg.file);
     } else {
       await pcLoad(msg.cacheKey, msg.size);
+      // التخزين قدّام في الجهاز (مو للبث المباشر)
+      if (!msg.live && msg.disk !== false) await diskOpen();
       src = new Source(msg.url, msg.size, msg.headers, true);
     }
     // الرابط الأصلي من الإضافة (لو السيرفر وقف نطلب منه رابط جديد)
@@ -1741,6 +1914,7 @@ self.onmessage = function (ev) {
       } else if (m.t === "close") {
         if (session) session.cancel = true;
         if (src) src.close();
+        diskClose();
         self.close();
       }
     } catch (e) {
@@ -1764,7 +1938,8 @@ setInterval(function () {
   lastNet = netBytes;
   lastStalls = netStalls;
   var need = media && media.duration > 0 && src && src.size > 0 ? src.size / media.duration : 0;
-  try { post({ t: "net", bytes: netBytes, reqs: netReqs, rate: Math.round(netRate), need: Math.round(need), stalls: netStalls, relinks: netRelinks }); } catch (e) {}
+  var q = src && src.st && !src.st.dead ? src.st.queued : 0;
+  try { post({ t: "net", bytes: netBytes, reqs: netReqs, rate: Math.round(netRate), need: Math.round(need), stalls: netStalls, relinks: netRelinks, queued: q, disk: !!(disk && disk.ok) }); } catch (e) {}
 }, 1000);
 
 // الجوال: نرسل حجم ذاكرة المحرك كل ٥ ثواني (يظهر في تقرير الانقطاع لو التطبيق انقفل)
