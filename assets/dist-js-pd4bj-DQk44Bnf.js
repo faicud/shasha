@@ -1,0 +1,1 @@
+import{a as e}from"./core-pd4bj-Tn6ydC2_.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};

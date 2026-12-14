@@ -1,1 +1,0 @@
-import{a as e}from"./core-i2nlg-DM5xrsj5.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};
