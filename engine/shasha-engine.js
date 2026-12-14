@@ -246,6 +246,7 @@ BlobSource.prototype.read = async function (pos, want) {
   var n = Math.min(this.size - pos, Math.max(want, 1024 * 1024));
   var t0 = Date.now();
   var buf = new Uint8Array(await this.blob.slice(pos, pos + n).arrayBuffer());
+  this.readBytes = (this.readBytes || 0) + n;
   // نحسبه "نت" سريع: عشان التشغيل ما يحسب إن النت بطيء ويوقف السماع قدّام
   netBusy += Math.max(1, Date.now() - t0);
   netBusyBytes += n;
@@ -1119,6 +1120,14 @@ async function scanStep(ss) {
   // التشغيل نفسه (مو "أذن" بس) والنت بالكاد يلحق على الملف (4K مثلًا): ما نسمع قدّام، التشغيل أهم.
   // المزامنة والذكاء الاصطناعي ياخذون الصوت من التشغيل نفسه (أبطأ شوي بس بدون تقطيع)
   if (session && !netRoomy()) return false;
+  // ملف منزّل في الجوال/الآيباد: القراءة من الجهاز سريعة جدًا، فالسماع قدّام كان يقرا مئات الميقا بالثانية
+  // (تقرير الآيباد: now300+) وهو يشغّل 4K. نهدّيه لـ ٨ ميقا/ث عشان ما يزاحم التشغيل على المعالج والذاكرة
+  if (lowMemory && sc.src && sc.src.blob) {
+    var nowT = Date.now();
+    if (!sc.pace || nowT - sc.pace.t > 6000) sc.pace = { t: nowT, b: sc.src.readBytes || 0 };
+    var dt = (nowT - sc.pace.t) / 1000;
+    if (dt > 0.3 && ((sc.src.readBytes || 0) - sc.pace.b) / dt > 8e6) return false;
+  }
   try {
     if (!sc.fmt) {
       sc.src = src.blob ? new BlobSource(src.blob) : new Source(src.url, src.size, src.headers);
