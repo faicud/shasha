@@ -148,6 +148,7 @@ async function diskOpen() {
     }
     disk = { h: h, name: name, dir: dir, ok: true, max: max };
     log("disk on");
+    await backOpen(dir, Math.min((lowMemory ? 192 : 320) * MB, Math.floor(max * 0.25)));
     return disk;
   } catch (e) {
     log("disk off", String((e && e.message) || e));
@@ -155,7 +156,68 @@ async function diskOpen() {
   }
 }
 
+/* ───── اللي شفته قبل شوي (الرجوع لورا بدون نت) ─────
+ * كل اللي قراه المحرك من ملف التشغيل ينكتب في ملف ثاني دائري (مكان البايت % الحجم)، فآخر دقيقة أو دقيقتين تبقى في الجهاز.
+ * الرجوع داخلها يقرا منها، واللي نزل قدّام ما ينرمي: لما نوصل آخرها نكمل من نفس الاتصال. */
+var back = null; // {h, name, dir, cap, from, to}
+
+async function backOpen(dir, cap) {
+  back = null;
+  if (cap < 48 * MB) return;
+  try {
+    var name = "back-" + Date.now().toString(36) + ".bin";
+    var fh = await dir.getFileHandle(name, { create: true });
+    var h = await fh.createSyncAccessHandle();
+    back = { h: h, name: name, dir: dir, cap: cap, from: 0, to: 0 };
+  } catch (e) {
+    log("back off", String((e && e.message) || e));
+  }
+}
+
+function backClose() {
+  var b = back;
+  back = null;
+  if (!b) return;
+  try { b.h.close(); } catch (e) { /* ignore */ }
+  b.dir.removeEntry(b.name).catch(function () {});
+}
+
+function backAdd(pos, data) {
+  var b = back;
+  if (!b || !data.length || data.length > b.cap) return;
+  if (pos >= b.from && pos + data.length <= b.to) return;
+  if (pos !== b.to) b.from = b.to = pos;
+  try {
+    var at = pos % b.cap;
+    var first = Math.min(data.length, b.cap - at);
+    if (b.h.write(data.subarray(0, first), { at: at }) !== first) throw new Error("short write");
+    if (first < data.length && b.h.write(data.subarray(first), { at: 0 }) !== data.length - first) throw new Error("short write");
+    b.to = pos + data.length;
+    if (b.to - b.from > b.cap) b.from = b.to - b.cap;
+  } catch (e) {
+    log("back write failed", String((e && e.message) || e));
+    backClose();
+  }
+}
+
+function backGet(pos, want) {
+  var b = back;
+  if (!b || pos < b.from || pos >= b.to) return null;
+  var n = Math.min(b.to - pos, Math.max(want, 512 * 1024));
+  var buf = new Uint8Array(n);
+  var at = pos % b.cap;
+  var first = Math.min(n, b.cap - at);
+  try {
+    if (b.h.read(buf.subarray(0, first), { at: at }) !== first) return null;
+    if (first < n && b.h.read(buf.subarray(first), { at: 0 }) !== n - first) return null;
+  } catch (e) {
+    return null;
+  }
+  return buf;
+}
+
 function diskClose() {
+  backClose();
   var d = disk;
   disk = null;
   if (!d) return;
@@ -425,6 +487,19 @@ Source.prototype.readStream = async function (pos, want) {
       return got;
     }
   }
+  if (!far && pos - st.pos > 16 * MB) {
+    var pk = this.side;
+    if (!pk || pos !== pk.next) pk = this.side = { next: pos, bytes: 0, count: 0 };
+    if (pk.bytes < 2 * MB && pk.count < 3) {
+      var seenAhead = this.peek(st, pos, Math.max(want, 256 * 1024));
+      if (seenAhead) {
+        pk.next = pos + seenAhead.length;
+        pk.bytes += seenAhead.length;
+        pk.count++;
+        return seenAhead;
+      }
+    }
+  }
   this.side = null;
   if (far) {
     st = this.stream(pos);
@@ -443,8 +518,25 @@ Source.prototype.readStream = async function (pos, want) {
     await raceTimeout(new Promise(function (r) { st.waiters.push(r); }), 90000);
   }
   var out = this.takeFrom(st, Math.min(target, st.queued), true);
+  if (out) backAdd(pos, out);
   this.remember(pos, out);
   return out;
+};
+
+/** يقرا من ملف التخزين قدّام بدون ما يستهلك شي */
+Source.prototype.peek = function (st, pos, want) {
+  var d = st.disk;
+  var off = pos - st.pos - st.memQ;
+  if (!d || !disk || off < 0 || pos >= st.end) return null;
+  var n = Math.min(want, d.wpos - d.rpos - off);
+  if (!(n > 0)) return null;
+  var buf = new Uint8Array(n);
+  try {
+    var got = disk.h.read(buf, { at: d.rpos + off });
+    return got ? (got === n ? buf : buf.subarray(0, got)) : null;
+  } catch (e) {
+    return null;
+  }
 };
 
 /** طلب صغير لحاله (ما يمس التنزيل قدّام) */
@@ -553,6 +645,9 @@ Source.prototype.read = async function (pos, want) {
   // أول الملف وآخره محفوظين في الجهاز من مرة سابقة؟
   var kept = pcGet(pos);
   if (kept && (kept.length >= Math.min(want, 65536) || (this.size > 0 && pos + kept.length >= this.size))) return kept;
+  // من اللي شفته قبل شوي (رجع لورا): بدون نت
+  var seen = this.eager ? backGet(pos, want) : null;
+  if (seen) return seen;
   var attempt = 0;
   for (;;) {
     if (this.closed) throw new Error("closed");
