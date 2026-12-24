@@ -1,0 +1,1 @@
+import{a as e}from"./core-url33-CHF__kZn.js";async function t(){await e(`plugin:process|restart`)}export{t as relaunch};

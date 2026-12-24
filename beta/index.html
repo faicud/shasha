@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <!-- إعدادات التطبيق لما تضيفه للشاشة الرئيسية في الآيفون -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="شاشة" />
+    <!-- متصفح التلفزيون (LG/سامسونج/سوني/Android TV) أو متصفح قديم: نحوّله لنسخة التلفزيون اللي تشتغل على المتصفحات القديمة -->
+    <script id="tv-redirect">
+      (function () {
+        var ua = navigator.userAgent;
+        var tv =
+          /Web0S|webOS|NetCast|BRAVIA|Android ?TV|GoogleTV|CrKey|SmartTV|SMART-TV|HbbTV|Opera TV|OMI\/|SonyDTV|SonyCEBrowser|NETTV|VIDAA|Roku/i.test(ua) ||
+          /\bAFT[A-Z]/.test(ua) ||
+          (/Tizen/i.test(ua) && /TV/i.test(ua));
+        var old = false;
+        try {
+          new Function("a", "return a?.b ?? 0");
+          if (!("noModule" in document.createElement("script"))) old = true;
+        } catch (e) {
+          old = true;
+        }
+        if ((tv || old) && /^https?:$/.test(location.protocol) && location.pathname.indexOf("/tv/") < 0) location.replace("tv/" + location.search + location.hash);
+      })();
+    </script>
+    <link rel="manifest" href="/shasha/beta/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/shasha/beta/icon-192.png" />
+    <link rel="apple-touch-icon" href="/shasha/beta/apple-touch-icon.png" />
+    <meta name="robots" content="noindex" />
+    <title>شاشة | Shasha</title>
+    <!-- عشان يطلع في قوقل بوصف واضح -->
+    <meta name="description" content="شاشة (Shasha): تطبيق مشاهدة أفلام ومسلسلات بواجهة عربية، يشتغل بإضافات Stremio، مع حسابات وبروفايلات ومزامنة بين الآيفون والكمبيوتر والتلفزيون." />
+    <link rel="canonical" href="https://faicud.github.io/shasha/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="شاشة Shasha" />
+    <meta property="og:title" content="شاشة | Shasha" />
+    <meta property="og:description" content="تطبيق مشاهدة بواجهة عربية يشتغل بإضافات Stremio، على الآيفون والكمبيوتر والتلفزيون." />
+    <meta property="og:url" content="https://faicud.github.io/shasha/" />
+    <meta property="og:image" content="https://faicud.github.io/shasha/icon-512.png" />
+    <meta property="og:locale" content="ar_SA" />
+    <script type="module" crossorigin src="/shasha/beta/assets/index-s4b5568b.js"></script>
+    <link rel="modulepreload" crossorigin href="/shasha/beta/assets/rolldown-runtime-url33-XKyaHtl9.js">
+    <link rel="modulepreload" crossorigin href="/shasha/beta/assets/core-url33-CHF__kZn.js">
+    <link rel="modulepreload" crossorigin href="/shasha/beta/assets/tv-url33-h7JYJ0Xm.js">
+    <link rel="modulepreload" crossorigin href="/shasha/beta/assets/event-url33-Dx8_lp6E.js">
+    <link rel="stylesheet" crossorigin href="/shasha/beta/assets/index-s4b5568b.css">
+  </head>
+  <body>
+    <div id="root"></div>
+<div id="shasha-intro" aria-hidden="true" style="display:none"><style>
+#shasha-intro{position:fixed;inset:0;z-index:2147483000;overflow:hidden;--b:#000;--w:#f8f8f8;--a:#f8f8f8;--s:min(38vmin,340px);cursor:default;-webkit-user-select:none;user-select:none;touch-action:none}
+#shasha-intro>div{position:absolute;inset:0;background:var(--b)}#shasha-intro .g{background:none;display:grid;place-items:center}
+#shasha-intro svg{grid-area:1/1;overflow:visible}#shasha-intro .f{width:var(--s);height:var(--s)}#shasha-intro .f rect{fill:none;stroke:var(--a);stroke-width:1.6;stroke-dasharray:100;animation:si-r .9s cubic-bezier(.6,0,.2,1) .1s both}
+#shasha-intro .m{width:calc(var(--s)*.54);fill:var(--w);animation:si-f .5s ease .6s both}#shasha-intro .m .d{animation:si-d .45s cubic-bezier(.3,1.35,.5,1) both}
+#shasha-intro.go .f{animation:si-z .95s cubic-bezier(.75,0,.2,1) both}#shasha-intro.go .m{animation:si-m .6s cubic-bezier(.7,0,.8,.5) both}#shasha-intro.go .v{animation:si-o .4s ease .12s both}
+#shasha-intro.off{opacity:0;transition:opacity .2s;pointer-events:none}
+@keyframes si-r{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes si-f{from{opacity:0}to{opacity:1}}@keyframes si-d{0%{opacity:0;transform:translateY(-420px)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes si-z{70%{opacity:1}to{transform:scale(var(--k,6));opacity:0}}@keyframes si-m{to{transform:scale(2.6);opacity:0}}@keyframes si-o{to{opacity:0}}
+</style><div class="v"></div><div class="c"></div><div class="g"><svg class="f" viewBox="0 0 100 100"><rect x="1.5" y="1.5" width="97" height="97" rx="16" pathLength="100"/></svg><svg class="m" viewBox="0 -760 960 1040"><path d="M818 -382Q820 -408 845 -386Q870 -364 879 -314Q896 -217 869 -159Q861 -140 839 -134Q797 -122 735 -163Q701 -86 620 -92Q624 -53 623 -18Q622 18 617 50Q607 112 559 156Q457 248 322 245Q154 241 85 91Q66 49 68 -24Q69 -61 76 -100Q84 -140 99 -181Q104 -194 115 -189Q126 -183 122 -169Q94 -53 111 -15Q166 109 309 109Q517 110 578 -15Q570 -80 502 -177Q489 -194 494 -207L522 -285Q527 -302 550 -278Q561 -266 572 -252Q583 -238 593 -221Q705 -205 712 -333Q714 -355 728 -354Q750 -351 750 -292Q787 -271 828 -272Q827 -277 814 -293Q810 -299 812 -314Z"/><path class="d" style="animation-delay:0.85s" d="M664 -607Q668 -616 681 -612Q703 -605 723 -594Q743 -583 762 -569Q772 -561 768 -551L733 -475Q728 -464 717 -472Q712 -476 699 -484Q686 -491 666 -502L643 -453Q641 -449 637 -447Q632 -446 626 -450Q620 -454 600 -466Q579 -477 545 -496Q533 -502 539 -512L574 -584Q583 -601 643 -565Z"/><path class="d" style="animation-delay:0.97s" d="M574 -719Q578 -727 590 -724Q612 -717 632 -706Q653 -695 671 -681Q681 -673 677 -663L643 -587Q637 -577 625 -585Q613 -593 545 -630Q533 -636 538 -646Z"/></svg></div></div>
+<script id="intro">
+(function () {
+  // انترو البداية: مرة وحدة كل فتحة للبرنامج، والبرنامج يحمّل وراه. أي ضغطة تتخطاه
+  var el = document.getElementById("shasha-intro"), LS = window.localStorage, on = false;
+  function ls(k) { try { return LS.getItem(k); } catch (e) { return null; } }
+  // ألوان الثيم من آخر مرة، عشان الانترو يطلع بلون البرنامج من أول لحظة
+  function saveTheme() {
+    try {
+      var c = getComputedStyle(document.documentElement), g = function (n) { return c.getPropertyValue(n).trim(); };
+      if (g("--black")) LS.setItem("shasha:intro-theme", JSON.stringify({ b: g("--black"), w: g("--white"), a: g("--accent") }));
+    } catch (e) {}
+  }
+  window.addEventListener("pagehide", saveTheme);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveTheme(); });
+  setTimeout(saveTheme, 9000);
+  function gone() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }
+  try {
+    on = ls("shasha:intro") !== "off" && !sessionStorage.getItem("shasha:intro-done") && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches && CSS.supports("clip-path", "polygon(evenodd, 0 0, 1px 0, 1px 1px)");
+    sessionStorage.setItem("shasha:intro-done", "1");
+  } catch (e) { on = false; }
+  if (!on) return gone();
+  try { var t = JSON.parse(ls("shasha:intro-theme") || "null"); if (t) { el.style.setProperty("--b", t.b); el.style.setProperty("--w", t.w); el.style.setProperty("--a", t.a); } } catch (e) {}
+  el.style.display = "";
+  var t0 = performance.now(), over = false, ac = null, bus = null;
+
+  // ───── الصوت: ينحسب هنا بدون أي ملف. الجوال ما يسمح بصوت قبل أول لمسة، فيمشي بدونه ─────
+  function tone(at, f, len, vol, type, glide) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, at);
+    if (glide) o.frequency.exponentialRampToValueAtTime(glide, at + len);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g); g.connect(bus); o.start(at); o.stop(at + len + 0.05);
+  }
+  function air(at, len, f1, f2, vol, peak) {
+    var n = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = n.getChannelData(0), i;
+    for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = n; q.type = "bandpass"; q.Q.value = 1.1; q.frequency.setValueAtTime(f1, at); q.frequency.exponentialRampToValueAtTime(f2, at + len * peak); q.frequency.exponentialRampToValueAtTime(f1, at + len);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + len * peak); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    s.connect(q); q.connect(g); g.connect(bus); s.start(at);
+  }
+  function setup(ctx) {
+    ac = ctx; bus = ac.createGain(); bus.gain.value = 0.6;
+    var c = ac.createDynamicsCompressor(), dl = ac.createDelay(0.5), fb = ac.createGain(), lp = ac.createBiquadFilter();
+    dl.delayTime.value = 0.19; fb.gain.value = 0.32; lp.type = "lowpass"; lp.frequency.value = 2600;
+    bus.connect(c); bus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(c); c.connect(ac.destination);
+  }
+  // الإطار ينرسم: همسة تطلع. النقاط: ثلاث نغمات، وحدة مع كل نقطة توصل مكانها
+  function partOne(z) {
+    air(z + 0.1, 0.95, 700, 3400, 0.05, 0.75);
+    tone(z + 0.1, 146.83, 1.5, 0.1, "sine");
+    [587.33, 739.99, 880].forEach(function (f, i) { var a = z + 1.02 + i * 0.12; tone(a, f, 0.9, 0.2); tone(a, f * 2, 0.4, 0.05); tone(a, f * 3.01, 0.12, 0.03); });
+  }
+  // الدخول: نفخة تعبر ووراها كورد دافي ونبضة تحت
+  function partTwo(z) {
+    air(z, 1.0, 180, 1500, 0.22, 0.5);
+    tone(z + 0.28, 110, 0.9, 0.5, "sine", 55);
+    [146.83, 220, 293.66, 369.99, 440].forEach(function (f, i) { tone(z + 0.34 + i * 0.018, f, 2.1, i ? 0.085 : 0.16, "triangle"); });
+    tone(z + 0.42, 1174.66, 1.4, 0.028);
+  }
+  window.__shashaIntroSound = { setup: setup, one: partOne, two: partTwo };
+  if (ls("shasha:intro-sound") !== "off") {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext, c0 = new AC();
+      if (c0.state === "running") { setup(c0); partOne(c0.currentTime); }
+      else {
+        var tried = false, late = function () { if (tried || over) return; tried = true; setup(c0); var p = performance.now() - t0; if (p < 350) partOne(c0.currentTime - p / 1000 + 0.0); };
+        c0.onstatechange = function () { if (c0.state === "running") late(); };
+        if (c0.resume) c0.resume().catch(function () {});
+      }
+    } catch (e) { ac = null; }
+  }
+  function closeSound(ms) { var c = ac; if (c && c.close) setTimeout(function () { try { c.close(); } catch (e) {} }, ms); }
+
+  // ───── الدخول: فتحة بشكل إطار الشعار تكبر لين تطلع برا الشاشة، والبرنامج يبان من داخلها ─────
+  function hole(w, h, half, r) {
+    var p = "evenodd, 0px 0px, " + w + "px 0px, " + w + "px " + h + "px, 0px " + h + "px, 0px 0px", first = "", cx = w / 2, cy = h / 2;
+    for (var c = 0; c < 4; c++) for (var k = 0; k <= 6; k++) {
+      var a = (c * 90 + k * 15 - 90) * Math.PI / 180, sx = c < 2 ? 1 : -1, sy = c === 1 || c === 2 ? 1 : -1;
+      var x = (cx + sx * (half - r) + Math.cos(a) * r).toFixed(1) + "px " + (cy + sy * (half - r) + Math.sin(a) * r).toFixed(1) + "px";
+      if (!first) first = x; p += ", " + x;
+    }
+    return "polygon(" + p + ", " + first + ", 0px 0px)";
+  }
+  function enter() {
+    if (over || !el) return;
+    over = true;
+    var w = innerWidth, h = innerHeight, s = el.querySelector(".f").getBoundingClientRect().width * 0.984, end = Math.hypot(w, h) * 0.62 + 40;
+    el.style.setProperty("--k", (end * 2 / s).toFixed(2));
+    el.classList.add("go");
+    if (ac && ac.state === "running") partTwo(ac.currentTime);
+    closeSound(4200);
+    var a = el.querySelector(".c").animate([{ clipPath: hole(w, h, s / 2, s * 0.155) }, { clipPath: hole(w, h, end, s * 0.155 * end * 2 / s) }], { duration: 950, easing: "cubic-bezier(.75,0,.2,1)", fill: "both" });
+    a.onfinish = gone; setTimeout(gone, 1400);
+    el.style.pointerEvents = "none";
+  }
+  function skip(e) {
+    if (!el) return;
+    if (e && e.type === "keydown") { if (e.key === "F11" || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); }
+    over = true; el.classList.add("off");
+    if (ac && bus) { try { bus.gain.setTargetAtTime(0, ac.currentTime, 0.06); } catch (x) {} } closeSound(500);
+    setTimeout(gone, 210);
+  }
+  el.addEventListener("pointerdown", skip);
+  window.addEventListener("keydown", function k(e) { if (!el) return window.removeEventListener("keydown", k, true); if (!over) skip(e); }, true);
+  // ندخل لما يخلص الرسم والبرنامج يجهز (بالكثير ٥ ثواني)
+  (function wait() {
+    if (over || !el) return;
+    var p = performance.now() - t0, r = document.getElementById("root"), ready = r && r.children.length && !r.querySelector(".splash");
+    if (p >= 1650 && (ready || p > 5000)) enter(); else setTimeout(wait, p < 1650 ? 1650 - p : 60);
+  })();
+})();
+</script>
+
+    <noscript>شاشة (Shasha): تطبيق مشاهدة بواجهة عربية يشتغل بإضافات Stremio. شغّل JavaScript عشان يفتح التطبيق.</noscript>
+    <!-- لو التطبيق ما فتح (متصفح قديم أو خطأ)، بدل الشاشة السوداء نطلع السبب وطرق ثانية. ES5 عشان يشتغل في أي متصفح -->
+    <script id="boot-check">
+      (function () {
+        var errs = [];
+        function add(m) {
+          if (errs.length < 4) errs.push(String(m).slice(0, 200));
+        }
+        // ملفات التطبيق جت من نسختين مختلفتين (Safari خلط الكاش وقت التحديث، مثل "Importing binding name 'u' is not found"):
+        // نعيد التحميل مرة وحدة بنفسنا (reload يتأكد من كل ملف عند الموقع) بدل ما نطلع صفحة الخطأ
+        function stale(m) {
+          return /Importing binding|does not provide an export|module script|dynamically imported|Unable to preload|Importing a module/i.test(String(m));
+        }
+        function retry(m) {
+          if (!stale(m)) return false;
+          try {
+            var last = Number(sessionStorage.getItem("shasha:bootretry") || 0);
+            if (Date.now() - last < 120000) return false;
+            sessionStorage.setItem("shasha:bootretry", String(Date.now()));
+          } catch (e) {
+            return false;
+          }
+          // Safari يرجع لنسخته الخربانة حتى مع reload (السيرفر يقول "ما تغيّر"): ننزّل ملفات التطبيق من الموقع من جديد
+          // (cache: reload يكتب فوق اللي عنده) وبعدين نعيد التحميل
+          heal(function () { location.reload(); });
+          return true;
+        }
+        function heal(done) {
+          var called = false;
+          function finish() {
+            if (called) return;
+            called = true;
+            done();
+          }
+          var urls = [];
+          var i;
+          var els = document.querySelectorAll("link[rel=modulepreload],script[type=module][src]");
+          for (i = 0; i < els.length; i++) urls.push(els[i].href || els[i].src);
+          try {
+            var ents = performance.getEntriesByType("resource");
+            for (i = 0; i < ents.length; i++) if (/\/assets\/[^?#]+\.js/.test(ents[i].name) && urls.indexOf(ents[i].name) < 0) urls.push(ents[i].name);
+          } catch (e) {}
+          if (!window.fetch || !urls.length) return setTimeout(finish, 300);
+          var left = urls.length;
+          setTimeout(finish, 8000);
+          for (i = 0; i < urls.length; i++) {
+            fetch(urls[i], { cache: "reload" })
+              .then(function (r) { return r.arrayBuffer(); })
+              ["catch"](function () {})
+              .then(function () { if (--left <= 0) finish(); });
+          }
+        }
+        window.addEventListener("error", function (e) {
+          if (!document.getElementById("root").childElementCount && retry(e.message)) return;
+          add((e.message || "error") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          if (!document.getElementById("root").childElementCount && retry((r && r.message) || r)) return;
+          add("promise: " + ((r && r.message) || r));
+        });
+        // جزء من التطبيق (صفحة) ما نزل لأن الموقع تحدّث وهو مفتوح: نعيد التحميل مرة
+        window.addEventListener("vite:preloadError", function (e) {
+          if (retry("Unable to preload " + ((e.payload && e.payload.message) || ""))) e.preventDefault();
+        });
+        // بعض متصفحات التلفزيون (WebView) تقفل التخزين، فنعطي التطبيق تخزين مؤقت بالذاكرة بدل ما يطيح
+        var ok = false;
+        try {
+          localStorage.setItem("shasha:probe", "1");
+          localStorage.removeItem("shasha:probe");
+          ok = true;
+        } catch (e) {}
+        if (!ok) {
+          try {
+            var mem = {};
+            var shim = {
+              getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+              setItem: function (k, v) { mem[k] = String(v); },
+              removeItem: function (k) { delete mem[k]; },
+              clear: function () { mem = {}; },
+              key: function (i) { return Object.keys(mem)[i] || null; },
+            };
+            Object.defineProperty(shim, "length", { get: function () { return Object.keys(mem).length; } });
+            Object.defineProperty(window, "localStorage", { configurable: true, value: shim });
+            Object.defineProperty(window, "sessionStorage", { configurable: true, value: shim });
+          } catch (e) {}
+        }
+        var t0 = Date.now();
+        var box = null;
+        function mounted() {
+          var r = document.getElementById("root");
+          return !!(r && r.childElementCount > 0);
+        }
+        function link(href, text) {
+          var a = document.createElement("a");
+          a.href = href;
+          a.textContent = text;
+          a.style.cssText = "display:inline-block;margin:8px;padding:12px 22px;border-radius:10px;background:#fff;color:#000;text-decoration:none;font-weight:bold";
+          return a;
+        }
+        function show() {
+          box = document.createElement("div");
+          box.id = "boot-fail";
+          box.setAttribute("dir", "rtl");
+          box.style.cssText = "position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#000;color:#fff;font:20px/1.6 sans-serif;padding:40px;overflow:auto;text-align:center";
+          var h = document.createElement("div");
+          h.style.cssText = "font-size:28px;font-weight:bold;margin-bottom:12px";
+          h.textContent = "المتصفح هذا ما قدر يفتح شاشة";
+          box.appendChild(h);
+          var p = document.createElement("div");
+          var inTv = location.pathname.indexOf("/tv/") >= 0 || location.protocol === "file:";
+          p.textContent = /Android/i.test(navigator.userAgent)
+            ? "لو تلفزيونك Android TV (مثل سوني): نزّل التطبيق من Downloader بالرابط faicud.github.io/shasha/tv.apk"
+            : "جرّب تحدّث المتصفح، أو افتح نسخة التلفزيون.";
+          box.appendChild(p);
+          var links = document.createElement("div");
+          links.style.margin = "16px 0";
+          var reload = link("#", "حاول مرة ثانية");
+          reload.onclick = function (e) {
+            e.preventDefault();
+            location.reload();
+          };
+          links.appendChild(reload);
+          if (/^https?:$/.test(location.protocol)) {
+            if (/Android/i.test(navigator.userAgent)) links.appendChild(link("https://faicud.github.io/shasha/tv.apk", "تطبيق Android TV"));
+            if (!inTv) links.appendChild(link("tv/", "نسخة التلفزيون"));
+          }
+          box.appendChild(links);
+          var d = document.createElement("div");
+          d.style.cssText = "font-size:14px;opacity:.6;direction:ltr;word-break:break-all";
+          d.textContent = (errs.length ? errs.join(" | ") + " — " : "") + navigator.userAgent;
+          box.appendChild(d);
+          document.body.appendChild(box);
+        }
+        var iv = setInterval(function () {
+          if (mounted()) {
+            clearInterval(iv);
+            if (box && box.parentNode) box.parentNode.removeChild(box);
+            return;
+          }
+          var wait = Date.now() - t0;
+          if (!box && (wait > 15000 || (errs.length && wait > 4000))) show();
+          if (wait > 180000) clearInterval(iv);
+        }, 1000);
+      })();
+    </script>
+  <script id="offline">
+if ("serviceWorker" in navigator && /^https:$|^http:$/.test(location.protocol)) window.addEventListener("load", function () {
+  setTimeout(function () {
+    navigator.serviceWorker.register("/shasha/beta/sw.js", { scope: "/shasha/beta/" }).then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+      var u = ["assets/amiri-arabic-400-italic-DBzvBWX2.woff2", "assets/amiri-arabic-400-normal-D0NIBXga.woff2", "assets/amiri-arabic-700-italic-BAZfGpxn.woff2", "assets/amiri-latin-400-italic-BrffukqG.woff2", "assets/amiri-latin-400-normal-Czk41Rjn.woff2", "assets/amiri-latin-700-italic-B5tXb6V2.woff2", "assets/amiri-latin-ext-400-italic-B4vIvIQz.woff2", "assets/amiri-latin-ext-400-normal-C9hoIjPx.woff2", "assets/amiri-latin-ext-700-italic-Cklo2R_7.woff2", "assets/core-url33-CHF__kZn.js", "assets/dist-js-url33-B83urny8.js", "assets/dist-js-url33-CvxvAJoN.js", "assets/dist-js-url33-Dk_JXepm.js", "assets/dlWorker-D2GC014J.js", "assets/event-url33-Dx8_lp6E.js", "assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2", "assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2", "assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2", "assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2", "assets/ibm-plex-sans-arabic-latin-500-normal-Cd6jVIg7.woff2", "assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2", "assets/ibm-plex-sans-arabic-latin-ext-400-normal-BpLfq-63.woff2", "assets/ibm-plex-sans-arabic-latin-ext-500-normal-Ck_W4G78.woff2", "assets/ibm-plex-sans-arabic-latin-ext-600-normal-DjDAeNQD.woff2", "assets/index-s4b5568b.css", "assets/index-s4b5568b.js", "assets/rolldown-runtime-url33-XKyaHtl9.js", "assets/tv-url33-h7JYJ0Xm.js", "assets/vadWorker-C7ZZe8v_.js", "engine/libav-6.0.0-shasha.js", "engine/libav-6.0.0-shasha.wasm.js", "engine/libav-6.0.0-shasha.wasm.wasm", "engine/shasha-engine.js?v=25", "engine/vad-silero16k.bin", "icon-192.png", "manifest.webmanifest"].map(function (p) { return new URL("/shasha/beta/" + p, location.origin).href; });
+      if (r.active) r.active.postMessage({ t: "keep", urls: u });
+    }).catch(function () {});
+  }, 5000);
+});
+</script></body>
+</html>
