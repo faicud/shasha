@@ -19,6 +19,7 @@
 .av-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.av-row input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .av-search{padding:0 22px 14px;flex:none}.av-search input{width:100%;min-height:46px;box-sizing:border-box;border-radius:12px;padding:0 16px}
 .av-item{aspect-ratio:1}.pp .pp-item .pp-tag{display:block;text-align:center;box-sizing:border-box}.av-item img{object-position:50% 20%}.pp-grid--av{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+html:not(.theme-light) .dock-brand svg{filter:drop-shadow(0 0 5px #ffffff73)}
 /* أسماء الملفات والعدادات تبقى بخط واضح */
 .stream-name,.stream-desc,.stream-speed,.chip-count,.episode-dur,.field-value,.pin-key,.player-osd-val,.seek-preview-time,.subs-offset-val,.time{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif}.stream-desc{overflow-wrap:anywhere}
 @media(max-width:700px){.av-search{padding:0 16px 12px}.pp-grid--av{grid-template-columns:repeat(3,minmax(0,1fr))}}
