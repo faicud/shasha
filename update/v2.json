@@ -1,11 +1,11 @@
 {
- "version": "0.4.65",
+ "version": "0.4.66",
  "notes": "تحسينات وإصلاحات",
- "pub_date": "2026-12-31T03:44:52Z",
+ "pub_date": "2026-12-31T05:22:57Z",
  "platforms": {
   "windows-x86_64": {
-   "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTT0YyRjZlQ3lTb1JFMFpQZUJTN2ZXVGJZQzVrV3FSeVovV0VxalFVNHhlN2lKZ2hFNVdsMkJPdWdFWjU1d1NVZVBQc2tjUjhMQUlISmVVeW9FZnVnaXU1cnNvMStiUUFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Njg2NzQ3CWZpbGU6U2hhc2hhXzAuNC42NV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjY1CjhMTWlRSTh1MXFXaHFNUVdwSkYvZ1p5dmMwLzBiOFhCaWx5bndNQWQzT2xaWk5qRUlBcVFNYTUzRHNvRGtNVWUrSG4rTHBWZlVZQnNLNWp4TFJuR0NBPT0K",
-   "url": "https://faicud.github.io/shasha/update/Shasha_0.4.65_x64-setup.exe"
+   "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTT0YyRjZlQ3lTb2Y4Vm54Um9KY1E5YmIyS09Yc0E3UWl5TGRJK01jZVN0VENGNm1seHRCcTFnZnJYSWpBd3VQQ2k5RjVyc2UvWWd1QXlOc3RPdzc4d2pnVGpsRW5YcUE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjkyNTE0CWZpbGU6U2hhc2hhXzAuNC42Nl94NjQtc2V0dXAuZXhlCXZlcnNpb246MC40LjY2CjY5eVIzUk9ha0xOL2J4ZTllSTMvNngxK3I0WlNDakZiUjJkandTUHNuRGNGd2xhVjlDZk55SUxiRDE3R3JVZXFUSWVQS0VkQmhMekNRZXc4SDBBVkRRPT0K",
+   "url": "https://faicud.github.io/shasha/update/Shasha_0.4.66_x64-setup.exe"
   }
  }
 }
